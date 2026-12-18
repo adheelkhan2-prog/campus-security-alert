@@ -157,7 +157,7 @@ fun HomeScreen(nav: NavHostController) {
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                QuickAction("Call Security", Icons.Filled.Call, SosRed, Modifier.weight(1f)) { dial(context, EmergencyNumbers.campusSecurity.number) }
+                QuickAction("Call Security", Icons.Filled.Call, SosRed, Modifier.weight(1f)) { dial(context, EmergencyNumbers.securityFor(user.campus).number) }
                 QuickAction("Report", Icons.Filled.EditNote, Amber, Modifier.weight(1f)) { nav.navigate(Routes.REPORT) }
                 QuickAction("Safe Walk", Icons.AutoMirrored.Filled.DirectionsWalk, Info, Modifier.weight(1f)) { nav.navigate(Routes.SAFE_WALK) }
             }

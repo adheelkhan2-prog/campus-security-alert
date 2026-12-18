@@ -129,9 +129,12 @@ The project was run with Scrum. The product backlog, sprint plan and definition 
 
 - Maps: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), shown with
   [osmdroid](https://github.com/osmdroid/osmdroid) (Apache 2.0).
-- Phone numbers: DUT Protection Services contact page and the national South African emergency and
-  helpline numbers (SAPS 10111, ambulance 10177, 112, GBV Command Centre, Higher Health, SADAG). Confirm the
-  DUT control room numbers with Protection Services before relying on them; they are set in
+- Phone numbers: DUT Protection Services Unit contact details on
+  [dut.ac.za](https://www.dut.ac.za/support_services/protection-services/) (Security Control Room
+  031 373 2181/2182, CCTV 031 373 5555, Operations 031 373 5177/5178, Investigations 031 373 2582, Health &
+  Safety 031 373 2488), checked December 2026. Pietermaritzburg Security (033 845 8979 / 8803) is from DUT's
+  [May 2017 notice](https://www.dut.ac.za/urgent-notice-to-all-staff-and-students/). National lines: SAPS
+  10111, ambulance and fire 10177, 112, GBV Command Centre, Higher Health and SADAG. All numbers are in
   `data/model/EmergencyNumbers.kt`.
 - Font: [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) (SIL Open Font License 1.1).
 - Campus locations are approximate.

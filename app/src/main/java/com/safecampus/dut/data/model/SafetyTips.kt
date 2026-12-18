@@ -171,7 +171,7 @@ object SafetyTips {
 
     /** Short tips shown one at a time on the home screen. */
     val dailyTips = listOf(
-        "Save the Security control-room number: 031 373 2181.",
+        "Save the Security control-room number: 031 373 2181 (Pietermaritzburg campuses: 033 845 8979).",
         "Add at least two emergency contacts so the panic button can text them.",
         "Use Safe Walk when you walk alone at night.",
         "Never leave your laptop unattended in the library.",

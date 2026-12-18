@@ -115,4 +115,10 @@ class ShakeDetectorTest {
         repeat(3) { now += 1500; d.onAcceleration(30f, 9.8f, 5f) }
         assertEquals(0, count)
     }
+
+    @Test fun `security number follows the home campus`() {
+        assertEquals("0338458979", com.safecampus.dut.data.model.EmergencyNumbers.securityFor("Riverside Campus").number)
+        assertEquals("0313732181", com.safecampus.dut.data.model.EmergencyNumbers.securityFor("Steve Biko Campus").number)
+        assertEquals("0313732181", com.safecampus.dut.data.model.EmergencyNumbers.securityFor(null).number)
+    }
 }

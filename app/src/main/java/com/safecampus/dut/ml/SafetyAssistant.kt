@@ -67,7 +67,7 @@ class SafetyAssistant(private val guides: List<SafetyGuide> = SafetyTips.guides)
                 return AssistantReply("You're welcome. Stay safe! Ask me anything else about safety on campus.")
             lower.contains("number") || lower.contains("call") || lower.contains("contact security") || lower.contains("phone security") ->
                 return AssistantReply(
-                    "Campus Security (24h): ${format(EmergencyNumbers.campusSecurity.number)}\nSAPS: 10111\nAmbulance & fire: 10177\nFrom any cell phone: 112\nGBV Command Centre: 0800 428 428",
+                    "Campus Security (24h): ${format(EmergencyNumbers.campusSecurity.number)}\nPietermaritzburg campuses: ${format(EmergencyNumbers.midlandsSecurity.number)}\nSAPS: 10111\nAmbulance & fire: 10177\nFrom any cell phone: 112\nGBV Command Centre: 0800 428 428",
                     actions = listOf(AssistantAction.CALL_SECURITY, AssistantAction.CHAT),
                 )
             lower.contains("report") ->
