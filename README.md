@@ -22,7 +22,7 @@ More screens are in [`docs/screenshots`](docs/screenshots).
 | Student | `student@safecampus.demo` | `Student@123` |
 | Security officer | `officer@safecampus.demo` | `Officer@123` |
 
-The login screen has one-tap buttons for both. To register a new **officer** account, choose "Security
+They work in the Android app and in the [live browser version](https://adheelkhan2-prog.github.io/campus-security-alert/app/). The login screen has one-tap buttons for both. To register a new **officer** account, choose "Security
 officer" on the register screen and enter the access code `DUT-SECURE-2025`.
 
 ## Features
@@ -124,6 +124,8 @@ and publishes it as a release. **Deploy showcase site** publishes `site/` (with 
 Pages, including the browser version of the app in `site/app/`. **Checks** runs the tests on pull requests.
 
 ## Browser version
+
+Live at **https://adheelkhan2-prog.github.io/campus-security-alert/app/**
 
 `site/app/` is the same app rebuilt for the web so it can be used from a link, on any phone or computer.
 It has the same screens, demo accounts and rules, and the smart features are ported line for line from the
