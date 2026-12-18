@@ -22,10 +22,10 @@ object Geo {
 
     fun formatDistance(meters: Double): String = when {
         meters < 1000 -> "${meters.toInt()} m"
-        meters < 10_000 -> String.format(java.util.Locale.US, "%.1f km", meters / 1000)
+        meters < 10_000 -> String.format(java.util.Locale.ROOT, "%.1f km", meters / 1000)
         else -> "${(meters / 1000).toInt()} km"
     }
 
     fun mapsLink(p: LatLng): String =
-        "https://maps.google.com/?q=${"%.6f".format(java.util.Locale.US, p.latitude)},${"%.6f".format(java.util.Locale.US, p.longitude)}"
+        "https://maps.google.com/?q=${"%.6f".format(java.util.Locale.ROOT, p.latitude)},${"%.6f".format(java.util.Locale.ROOT, p.longitude)}"
 }

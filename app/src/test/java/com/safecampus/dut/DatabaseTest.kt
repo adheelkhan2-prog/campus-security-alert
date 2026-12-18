@@ -117,7 +117,7 @@ class DatabaseTest {
     @Test fun `panic creates an incident, texts contacts and can be acknowledged`() = runTest {
         val s = student()
         val o = officer()
-        db.contacts().insert(EmergencyContactEntity(userId = s.id, name = "Mom", phone = "0829876543", relationship = "Mother"))
+        db.contacts().insert(EmergencyContactEntity(userId = s.id, name = "Mama", phone = "0829876543", relationship = "Mother"))
         db.contacts().insert(EmergencyContactEntity(userId = s.id, name = "Ex", phone = "0820000000", relationship = "", notifyOnPanic = false))
         val texts = mutableListOf<Pair<String, String>>()
         val repo = PanicRepository(db.panic(), db.incidents(), db.contacts(), Notifier.None, clock = { clock })
@@ -187,7 +187,7 @@ class DatabaseTest {
 
     @Test fun `deleting a user cascades to their data`() = runTest {
         val s = student()
-        db.contacts().insert(EmergencyContactEntity(userId = s.id, name = "Mom", phone = "0829876543", relationship = "Mother"))
+        db.contacts().insert(EmergencyContactEntity(userId = s.id, name = "Mama", phone = "0829876543", relationship = "Mother"))
         db.openHelper.writableDatabase.execSQL("DELETE FROM users WHERE id = ${s.id}")
         assertTrue(db.contacts().observeForUser(s.id).first().isEmpty())
     }

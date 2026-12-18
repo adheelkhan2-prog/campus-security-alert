@@ -4,6 +4,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/** Dates and times are shown the South African way: 18 Dec 2026, 24-hour clock. */
+val SA_LOCALE: Locale = Locale.forLanguageTag("en-ZA")
+
 object TimeFormat {
     fun relative(then: Long, now: Long = System.currentTimeMillis()): String {
         val diff = (now - then).coerceAtLeast(0)
@@ -17,7 +20,7 @@ object TimeFormat {
         }
     }
 
-    fun date(t: Long): String = SimpleDateFormat("d MMM yyyy", Locale.getDefault()).format(Date(t))
-    fun dateTime(t: Long): String = SimpleDateFormat("d MMM, HH:mm", Locale.getDefault()).format(Date(t))
-    fun time(t: Long): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(t))
+    fun date(t: Long): String = SimpleDateFormat("d MMM yyyy", SA_LOCALE).format(Date(t))
+    fun dateTime(t: Long): String = SimpleDateFormat("d MMM, HH:mm", SA_LOCALE).format(Date(t))
+    fun time(t: Long): String = SimpleDateFormat("HH:mm", SA_LOCALE).format(Date(t))
 }

@@ -179,5 +179,9 @@ object SafetyTips {
         "Shake your phone three times to open the panic button (turn it on in Settings).",
         "You can report incidents anonymously.",
         "Keep a power bank with you during load-shedding.",
+        "At a taxi rank or bus stop after dark, wait in a group in a well-lit spot.",
+        "Keep your phone out of sight at robots and busy crossings: snatchers target them.",
+        "Using e-hailing? Check the car registration and driver's name before you get in.",
+        "Report illegal gate-crashers or loiterers at residences to Security straight away.",
     )
 }

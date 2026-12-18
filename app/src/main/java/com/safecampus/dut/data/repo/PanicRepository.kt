@@ -42,7 +42,7 @@ class PanicRepository(
         val now = clock()
         val point = fix?.let { LatLng(it.latitude, it.longitude) }
         val campus = point?.let { Campuses.containing(it)?.name } ?: user.campus
-        val where = point?.let { "GPS ${"%.5f".format(java.util.Locale.US, it.latitude)}, ${"%.5f".format(java.util.Locale.US, it.longitude)}" } ?: "Location unavailable"
+        val where = point?.let { "GPS ${"%.5f".format(java.util.Locale.ROOT, it.latitude)}, ${"%.5f".format(java.util.Locale.ROOT, it.longitude)}" } ?: "Location unavailable"
         val incidentId = incidents.create(
             IncidentEntity(
                 reporterId = user.id,

@@ -37,7 +37,7 @@ object TrainingData {
         "My wallet went missing from the cafeteria table" to THEFT,
         "A man snatched my handbag near the main gate and ran away" to THEFT,
         "Bicycle stolen from the bike rack outside the engineering building" to THEFT,
-        "Car window broken and radio stolen in the parking lot" to THEFT,
+        "Car window broken and radio stolen in the campus car park" to THEFT,
         "Pickpocket took my cellphone on the walkway" to THEFT,
         "My room in res was broken into and my belongings are gone" to THEFT,
         "Someone took my bag with my student card and money" to THEFT,
@@ -69,7 +69,7 @@ object TrainingData {
         "Received threatening messages and someone keeps calling me" to HARASSMENT,
         "Inappropriate touching on the campus shuttle" to HARASSMENT,
         // Suspicious activity
-        "There is a suspicious man walking around the parking lot looking into cars" to SUSPICIOUS,
+        "There is a suspicious man walking around the car park looking into cars" to SUSPICIOUS,
         "Unknown people climbing the fence at night" to SUSPICIOUS,
         "An unattended bag has been left in the lecture hall for hours" to SUSPICIOUS,
         "A strange car keeps circling the residence" to SUSPICIOUS,
@@ -116,7 +116,7 @@ object TrainingData {
         "A tree fell on power lines and they are burning" to FIRE,
         // Accident / injury
         "A student fell down the stairs and hurt her leg" to ACCIDENT,
-        "Car accident in the campus parking lot" to ACCIDENT,
+        "Car accident in the campus car park" to ACCIDENT,
         "Someone slipped on the wet floor and hit their head" to ACCIDENT,
         "A taxi knocked down a pedestrian at the campus entrance" to ACCIDENT,
         "Student injured in the workshop by a machine" to ACCIDENT,

@@ -1,8 +1,17 @@
 package com.safecampus.dut.ui.screens
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.unit.sp
+import com.safecampus.dut.ui.components.HeroHeader
+import com.safecampus.dut.ui.theme.NavyBright
+import androidx.compose.material.icons.filled.PriorityHigh
+import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -23,7 +31,6 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Map
@@ -31,7 +38,7 @@ import androidx.compose.material.icons.filled.Sos
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
+import com.safecampus.dut.ui.components.AppChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -41,15 +48,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
@@ -88,8 +92,6 @@ import com.safecampus.dut.ui.dial
 import com.safecampus.dut.ui.openMap
 import com.safecampus.dut.ui.theme.Amber
 import com.safecampus.dut.ui.theme.Info
-import com.safecampus.dut.ui.theme.Navy
-import com.safecampus.dut.ui.theme.NavyLight
 import com.safecampus.dut.ui.theme.Safe
 import com.safecampus.dut.ui.theme.SosRed
 import com.safecampus.dut.ui.theme.color
@@ -107,16 +109,23 @@ fun ConsoleScreen(nav: NavHostController) {
     val activeSos = panics.filter { it.event.status == PanicStatus.ACTIVE || it.event.status == PanicStatus.ACKNOWLEDGED }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState())) {
-        Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Navy, NavyLight))).statusBarsPadding().padding(20.dp)) {
+        HeroHeader {
             Column {
-                Text("Security console", style = MaterialTheme.typography.headlineSmall, color = Color.White)
+                Text("PROTECTION SERVICES", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.65f), letterSpacing = 1.5.sp)
+                VSpace(2.dp)
+                Text("Security console", style = MaterialTheme.typography.headlineMedium, color = Color.White)
                 Text("${user.fullName} · ${user.campus}", color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.bodyMedium)
-                VSpace(14.dp)
+                VSpace(18.dp)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onClick = { nav.navigate(Routes.BROADCAST) }, colors = ButtonDefaults.buttonColors(containerColor = SosRed), modifier = Modifier.weight(1f)) {
+                    Button(onClick = { nav.navigate(Routes.BROADCAST) }, colors = ButtonDefaults.buttonColors(containerColor = SosRed), modifier = Modifier.weight(1f).height(48.dp)) {
                         Icon(Icons.Filled.Campaign, null); HSpace(6.dp); Text("Broadcast")
                     }
-                    OutlinedButton(onClick = { nav.navigate(Routes.MAP) }, colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White), modifier = Modifier.weight(1f)) {
+                    OutlinedButton(
+                        onClick = { nav.navigate(Routes.MAP) },
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White, containerColor = Color.White.copy(alpha = 0.08f)),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f)),
+                        modifier = Modifier.weight(1f).height(48.dp),
+                    ) {
                         Icon(Icons.Filled.Map, null); HSpace(6.dp); Text("Live map")
                     }
                 }
@@ -138,14 +147,14 @@ fun ConsoleScreen(nav: NavHostController) {
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatTile("${summary.open}", "Open reports", Amber, Modifier.weight(1f))
-                StatTile("${summary.critical}", "Critical open", SosRed, Modifier.weight(1f))
-                StatTile("${(summary.resolvedRate * 100).toInt()}%", "Closed", Safe, Modifier.weight(1f))
+                StatTile("${summary.open}", "Open reports", Amber, icon = Icons.Filled.Inbox, modifier = Modifier.weight(1f))
+                StatTile("${summary.critical}", "Critical open", SosRed, icon = Icons.Filled.PriorityHigh, modifier = Modifier.weight(1f))
+                StatTile("${(summary.resolvedRate * 100).toInt()}%", "Closed", Safe, icon = Icons.Filled.TaskAlt, modifier = Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatTile(summary.avgResponseHours?.let { if (it < 1) "${(it * 60).toInt()} min" else "%.1f h".format(it) } ?: "—", "Avg. response", Info, Modifier.weight(1f))
-                StatTile("${summary.sosTotal}", "SOS (all time)", SosRed, Modifier.weight(1f))
-                StatTile("${summary.total}", "Reports total", Navy, Modifier.weight(1f))
+                StatTile(summary.avgResponseHours?.let { if (it < 1) "${(it * 60).toInt()} min" else "%.1f h".format(it) } ?: "—", "Avg. response", Info, icon = Icons.Filled.Timer, modifier = Modifier.weight(1f))
+                StatTile("${summary.sosTotal}", "SOS (all time)", SosRed, icon = Icons.Filled.Sos, modifier = Modifier.weight(1f))
+                StatTile("${summary.total}", "Reports total", NavyBright, icon = Icons.Filled.BarChart, modifier = Modifier.weight(1f))
             }
 
             val queue = incidents.filter { it.status.isOpen }.sortedWith(compareByDescending<com.safecampus.dut.data.db.IncidentEntity> { it.severity }.thenBy { it.createdAt })
@@ -236,10 +245,10 @@ private fun SosCard(p: PanicWithUser) {
             if (e.latitude != null && e.longitude != null) Text("GPS %.5f, %.5f (±%s m)".format(e.latitude, e.longitude, e.accuracyMeters?.toInt() ?: "?"), style = MaterialTheme.typography.labelSmall)
             if (e.status == PanicStatus.ACTIVE || e.status == PanicStatus.ACKNOWLEDGED) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (active) Button(onClick = { scope.launch { c.panic.acknowledge(e.id, me) } }, colors = ButtonDefaults.buttonColors(containerColor = SosRed), modifier = Modifier.weight(1f)) { Text("Respond") }
-                    else Button(onClick = { scope.launch { c.panic.resolve(e.id, me) } }, modifier = Modifier.weight(1f)) { Text("Resolve") }
-                    OutlinedButton(onClick = { dial(context, p.userPhone) }, modifier = Modifier.weight(1f)) { Icon(Icons.Filled.Call, null); HSpace(4.dp); Text("Call") }
-                    if (e.latitude != null && e.longitude != null) OutlinedButton(onClick = { openMap(context, e.latitude, e.longitude, "SOS: ${p.userName}") }, modifier = Modifier.weight(1f)) { Icon(Icons.Filled.Map, null); HSpace(4.dp); Text("Map") }
+                    if (active) Button(onClick = { scope.launch { c.panic.acknowledge(e.id, me) } }, colors = ButtonDefaults.buttonColors(containerColor = SosRed), modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp)) { Text("Respond", maxLines = 1) }
+                    else Button(onClick = { scope.launch { c.panic.resolve(e.id, me) } }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp)) { Text("Resolve", maxLines = 1) }
+                    OutlinedButton(onClick = { dial(context, p.userPhone) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp)) { Icon(Icons.Filled.Call, null); HSpace(4.dp); Text("Call", maxLines = 1) }
+                    if (e.latitude != null && e.longitude != null) OutlinedButton(onClick = { openMap(context, e.latitude, e.longitude, "SOS: ${p.userName}") }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp)) { Icon(Icons.Filled.Map, null); HSpace(4.dp); Text("Map", maxLines = 1) }
                 }
             }
         }
@@ -270,9 +279,9 @@ fun ConsoleIncidentsScreen(nav: NavHostController) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, padding.calculateTopPadding(), 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item { FilterChip(filter == null && openOnly, { filter = null; openOnly = true }, label = { Text("Open") }) }
-                    item { FilterChip(filter == null && !openOnly, { filter = null; openOnly = false }, label = { Text("All") }) }
-                    items(IncidentStatus.entries) { s -> FilterChip(filter == s, { filter = s }, label = { Text(s.label) }, leadingIcon = { Dot(s.color()) }) }
+                    item { AppChip(filter == null && openOnly, { filter = null; openOnly = true }, label = { Text("Open") }) }
+                    item { AppChip(filter == null && !openOnly, { filter = null; openOnly = false }, label = { Text("All") }) }
+                    items(IncidentStatus.entries) { s -> AppChip(filter == s, { filter = s }, label = { Text(s.label) }, leadingIcon = { Dot(s.color()) }) }
                 }
             }
             if (shown.isEmpty()) item { EmptyState(Icons.Filled.Inbox, "Nothing here", "No reports match this filter.") }
@@ -331,7 +340,7 @@ fun BroadcastScreen(nav: NavHostController) {
         ScrollBody(padding) {
             Text("Templates", style = MaterialTheme.typography.labelLarge)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(templates) { (label, t, m) -> FilterChip(false, { title = t; message = m; touched = false }, label = { Text(label) }) }
+                items(templates) { (label, t, m) -> AppChip(false, { title = t; message = m; touched = false }, label = { Text(label) }) }
             }
             OutlinedTextField(title, { title = it.take(80) }, label = { Text("Headline") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(message, { message = it.take(500) }, label = { Text("Message — what should people do?") }, minLines = 3, modifier = Modifier.fillMaxWidth())
@@ -344,12 +353,12 @@ fun BroadcastScreen(nav: NavHostController) {
             Dropdown("Category", category, AlertCategory.entries, { it.label }, { category = it; touched = true }, Modifier.fillMaxWidth())
             Text("Severity", style = MaterialTheme.typography.labelLarge)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(Severity.entries) { s -> FilterChip(severity == s, { severity = s; touched = true }, label = { Text(s.label) }, leadingIcon = { Dot(s.color()) }) }
+                items(Severity.entries) { s -> AppChip(severity == s, { severity = s; touched = true }, label = { Text(s.label) }, leadingIcon = { Dot(s.color()) }) }
             }
             Dropdown("Who should get it", campus ?: "All campuses", listOf("All campuses") + Campuses.names, { it }, { campus = if (it == "All campuses") null else it }, Modifier.fillMaxWidth())
             Text("Valid for", style = MaterialTheme.typography.labelLarge)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(listOf(1, 3, 6, 12, 24, 72, 0)) { h -> FilterChip(hours == h, { hours = h }, label = { Text(if (h == 0) "Until ended" else "$h h") }) }
+                items(listOf(1, 3, 6, 12, 24, 72, 0)) { h -> AppChip(hours == h, { hours = h }, label = { Text(if (h == 0) "Until ended" else "$h h") }) }
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Button(

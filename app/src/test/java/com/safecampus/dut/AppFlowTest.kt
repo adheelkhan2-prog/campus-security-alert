@@ -78,7 +78,7 @@ class AppFlowTest {
         // Sign out and back in as the officer.
         runBlocking { container.session.signOut() }
         waitForText("Sign in")
-        compose.onNodeWithText("Security officer").performClick()
+        compose.onNodeWithText("Officer").performClick()
         waitForText("Security console")
         compose.onNode(hasText("Reports") and isTab).performClick()
         waitForText("Bag stolen")

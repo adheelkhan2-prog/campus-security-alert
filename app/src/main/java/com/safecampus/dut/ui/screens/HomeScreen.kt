@@ -1,5 +1,12 @@
 package com.safecampus.dut.ui.screens
 
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import com.safecampus.dut.ui.components.HeroHeader
+import com.safecampus.dut.ui.components.softShadow
+import com.safecampus.dut.ui.theme.NavyBright
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -32,11 +38,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -66,8 +70,6 @@ import com.safecampus.dut.ui.components.icon
 import com.safecampus.dut.ui.components.rememberLocation
 import com.safecampus.dut.ui.dial
 import com.safecampus.dut.ui.theme.Info
-import com.safecampus.dut.ui.theme.Navy
-import com.safecampus.dut.ui.theme.NavyLight
 import com.safecampus.dut.ui.theme.Safe
 import com.safecampus.dut.ui.theme.SosRed
 import com.safecampus.dut.ui.theme.Amber
@@ -97,22 +99,24 @@ fun HomeScreen(nav: NavHostController) {
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState())) {
         // Header: greeting and where the user is.
-        Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Navy, NavyLight))).statusBarsPadding().padding(20.dp)) {
+        HeroHeader {
             Column {
-                Text(greeting() + ", " + user.fullName.substringBefore(' '), style = MaterialTheme.typography.headlineSmall, color = Color.White)
+                Text(greeting().uppercase(), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.65f), letterSpacing = 1.5.sp)
+                VSpace(2.dp)
+                Text(user.fullName.substringBefore(' '), style = MaterialTheme.typography.headlineMedium, color = Color.White)
                 VSpace(6.dp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (here != null) Icons.Filled.LocationOn else Icons.Filled.LocationOff, null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(18.dp))
                     HSpace(6.dp)
                     Text(locationLine(here, user.campus), color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
                 }
-                VSpace(14.dp)
+                VSpace(18.dp)
                 val critical = relevant.firstOrNull { it.severity >= com.safecampus.dut.data.model.Severity.WARNING }
                 StatusBanner(critical) { critical?.let { nav.navigate(Routes.alert(it.id)) } }
             }
         }
 
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             activeSos?.let { sos ->
                 AppCard(onClick = { nav.navigate(Routes.PANIC) }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -141,12 +145,15 @@ fun HomeScreen(nav: NavHostController) {
             }
 
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                SosHoldButton(onActivated = { nav.navigate(Routes.PANIC) })
+                SosHoldButton(onActivated = { nav.navigate(Routes.PANIC) }, size = 200.dp)
                 Text(
                     "Alerts Security with your location and texts your emergency contacts",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 24.dp),
                 )
+                VSpace(4.dp)
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -157,7 +164,7 @@ fun HomeScreen(nav: NavHostController) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 QuickAction("Campus map", Icons.Filled.Map, Safe, Modifier.weight(1f)) { nav.navigate(Routes.MAP) }
                 QuickAction("Ask AI", Icons.Filled.SmartToy, Color(0xFF7B61FF), Modifier.weight(1f)) { nav.navigate(Routes.ASSISTANT) }
-                QuickAction("Procedures", Icons.AutoMirrored.Filled.MenuBook, Navy.copy(alpha = 0.8f), Modifier.weight(1f)) { nav.navigate(Routes.TIPS) }
+                QuickAction("Procedures", Icons.AutoMirrored.Filled.MenuBook, NavyBright, Modifier.weight(1f)) { nav.navigate(Routes.TIPS) }
             }
 
             SectionTitle("Alerts for you") { TextButton(onClick = { nav.navigate(Routes.ALERTS) }) { Text("See all") } }
@@ -167,12 +174,13 @@ fun HomeScreen(nav: NavHostController) {
                 relevant.take(3).forEach { a -> AlertRow(a, here) { nav.navigate(Routes.alert(a.id)) } }
             }
 
-            AppCard {
-                Row(verticalAlignment = Alignment.Top) {
-                    Icon(Icons.Filled.Lightbulb, null, tint = Amber)
-                    HSpace(10.dp)
+            Surface(shape = RoundedCornerShape(20.dp), color = Amber.copy(alpha = 0.12f), border = BorderStroke(1.dp, Amber.copy(alpha = 0.25f))) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.Top) {
+                    IconBadge(Icons.Filled.Lightbulb, Amber, 36.dp)
+                    HSpace(12.dp)
                     Column {
-                        Text("Safety tip", style = MaterialTheme.typography.labelLarge)
+                        Text("Safety tip of the day", style = MaterialTheme.typography.labelLarge, color = Color(0xFFB0700F))
+                        VSpace(2.dp)
                         Text(tip, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
@@ -181,7 +189,7 @@ fun HomeScreen(nav: NavHostController) {
             if (reports.isNotEmpty()) {
                 SectionTitle("My reports") { TextButton(onClick = { nav.navigate(Routes.MY_REPORTS) }) { Text("See all") } }
                 reports.take(2).forEach { r ->
-                    AppCard(onClick = { nav.navigate(Routes.incident(r.id)) }) {
+                    AppCard(onClick = { nav.navigate(Routes.incident(r.id)) }, accent = r.status.color()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(r.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -217,10 +225,13 @@ private fun StatusBanner(alert: AlertEntity?, onClick: () -> Unit) {
     } else {
         Triple(alert.severity.color(), alert.title, alert.severity.label + " · " + TimeFormat.relative(alert.createdAt))
     }
-    Surface(onClick = onClick, enabled = alert != null, shape = RoundedCornerShape(14.dp), color = Color.White.copy(alpha = 0.1f)) {
+    Surface(
+        onClick = onClick, enabled = alert != null, shape = RoundedCornerShape(18.dp),
+        color = Color.White.copy(alpha = 0.10f), border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
+    ) {
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).background(color, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-                Icon(alert?.category?.icon() ?: Icons.Filled.CheckCircle, null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Box(Modifier.size(40.dp).background(color, RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
+                Icon(alert?.category?.icon() ?: Icons.Filled.CheckCircle, null, tint = Color.White, modifier = Modifier.size(22.dp))
             }
             HSpace(12.dp)
             Column(Modifier.weight(1f)) {
@@ -234,20 +245,25 @@ private fun StatusBanner(alert: AlertEntity?, onClick: () -> Unit) {
 
 @Composable
 private fun QuickAction(label: String, icon: ImageVector, tint: Color, modifier: Modifier, onClick: () -> Unit) {
-    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(Modifier.padding(vertical = 14.dp, horizontal = 8.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            IconBadge(icon, tint)
-            VSpace(6.dp)
-            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+    val shape = RoundedCornerShape(20.dp)
+    Surface(
+        onClick = onClick, modifier = modifier.softShadow(shape, 8.dp), shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+    ) {
+        Column(Modifier.padding(vertical = 16.dp, horizontal = 8.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            IconBadge(icon, tint, 44.dp)
+            VSpace(8.dp)
+            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
     }
 }
 
 @Composable
 fun AlertRow(a: AlertEntity, here: LatLng?, onClick: () -> Unit) {
-    AppCard(onClick = onClick) {
+    AppCard(onClick = onClick, accent = a.severity.color()) {
         Row(verticalAlignment = Alignment.Top) {
-            IconBadge(a.category.icon(), a.severity.color())
+            IconBadge(a.category.icon(), a.severity.color(), 44.dp)
             HSpace(12.dp)
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

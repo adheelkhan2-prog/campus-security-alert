@@ -55,7 +55,7 @@ object SeedData {
         data class Ex(val reporter: Long, val cat: IncidentCategory, val sev: Severity, val title: String, val desc: String, val campus: String, val where: String, val status: IncidentStatus, val ago: Long, val anon: Boolean = false)
         val examples = listOf(
             Ex(studentId, IncidentCategory.THEFT, Severity.WARNING, "Laptop stolen in library", "My laptop was stolen from the second floor of the library while I went to the bathroom.", biko.name, "Library, 2nd floor", IncidentStatus.INVESTIGATING, 3 * d),
-            Ex(studentId, IncidentCategory.SUSPICIOUS, Severity.ADVISORY, "Man checking car doors", "A man is walking around the parking lot trying car doors.", biko.name, "Parking lot B", IncidentStatus.RESOLVED, 9 * d),
+            Ex(studentId, IncidentCategory.SUSPICIOUS, Severity.ADVISORY, "Man checking car doors", "A man is walking around the car park trying car doors.", biko.name, "Parking area B", IncidentStatus.RESOLVED, 9 * d),
             Ex(student2, IncidentCategory.HARASSMENT, Severity.WARNING, "Followed from res", "A man followed me from the residence and made comments.", sultan.name, "Path to residence", IncidentStatus.ACKNOWLEDGED, 20 * h, anon = true),
             Ex(student2, IncidentCategory.VANDALISM, Severity.INFO, "Broken street lights", "Street lights on the walkway are broken and it's dark at night.", sultan.name, "Walkway behind B-block", IncidentStatus.SUBMITTED, 5 * h),
             Ex(student2, IncidentCategory.MEDICAL, Severity.CRITICAL, "Student collapsed", "A student collapsed in class and is not breathing properly.", city.name, "Room 3.12", IncidentStatus.RESOLVED, 12 * d),
@@ -87,6 +87,6 @@ object SeedData {
         db.messages().insert(MessageEntity(threadUserId = studentId, senderId = officerId, body = "Hi Thandi, rather walk in a group or ask us for an escort from the main gate. Message us here when you're ready.", createdAt = now - 25 * h, isRead = false))
         db.messages().insert(MessageEntity(threadUserId = student2, senderId = student2, body = "Please send an escort to Res B, there are people outside I don't know.", createdAt = now - 40 * 60_000, isRead = false))
 
-        db.contacts().insert(EmergencyContactEntity(userId = studentId, name = "Mom", phone = "0829876543", relationship = "Mother"))
+        db.contacts().insert(EmergencyContactEntity(userId = studentId, name = "Mama", phone = "0829876543", relationship = "Mother"))
     }
 }

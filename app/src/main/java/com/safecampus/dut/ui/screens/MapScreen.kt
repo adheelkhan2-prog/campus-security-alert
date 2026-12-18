@@ -1,5 +1,7 @@
 package com.safecampus.dut.ui.screens
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,15 +10,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.FilterChip
+import com.safecampus.dut.ui.components.AppChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
@@ -68,10 +68,10 @@ fun MapScreen(nav: NavHostController) {
     ScreenScaffold("Campus safety map", onBack = { nav.popBackStack() }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             LazyRow(Modifier.padding(vertical = 8.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { FilterChip(showAlerts, { showAlerts = !showAlerts }, label = { Text("Alerts") }) }
-                item { FilterChip(showReports, { showReports = !showReports }, label = { Text(if (user.role == Role.SECURITY) "Open reports" else "My reports") }) }
-                item { FilterChip(showCampuses, { showCampuses = !showCampuses }, label = { Text("Campuses") }) }
-                items(Campuses.all) { cp -> FilterChip(focus == cp.name, { focus = cp.name }, label = { Text(cp.name.removeSuffix(" Campus")) }) }
+                item { AppChip(showAlerts, { showAlerts = !showAlerts }, label = { Text("Alerts") }) }
+                item { AppChip(showReports, { showReports = !showReports }, label = { Text(if (user.role == Role.SECURITY) "Open reports" else "My reports") }) }
+                item { AppChip(showCampuses, { showCampuses = !showCampuses }, label = { Text("Campuses") }) }
+                items(Campuses.all) { cp -> AppChip(focus == cp.name, { focus = cp.name }, label = { Text(cp.name.removeSuffix(" Campus")) }) }
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 androidx.compose.runtime.key(focus) {

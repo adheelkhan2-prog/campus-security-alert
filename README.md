@@ -41,6 +41,9 @@ officer" on the register screen and enter the access code `DUT-SECURE-2025`.
   panic button or a call when a message sounds like an emergency.
 - **Campus map** (OpenStreetMap) with your position, the campuses and active alerts.
 - Light and dark themes, alert radius, shake-to-SOS, siren and SMS settings.
+- Made for South Africa: SA emergency and helpline numbers (SAPS 10111, 10177, 112, GBV Command Centre,
+  Higher Health, SADAG), load-shedding, taxi-rank and protest guidance, SA English spelling, dates as
+  18 Dec 2026 with a 24-hour clock, distances in km, and the SA flag colours along the top of the main screens.
 
 **For security officers**
 - **Console** with open, critical and SOS counts, live SOS cards (acknowledge, call, open the map, resolve).
@@ -130,6 +133,7 @@ The project was run with Scrum. The product backlog, sprint plan and definition 
   helpline numbers (SAPS 10111, ambulance 10177, 112, GBV Command Centre, Higher Health, SADAG). Confirm the
   DUT control room numbers with Protection Services before relying on them; they are set in
   `data/model/EmergencyNumbers.kt`.
+- Font: [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) (SIL Open Font License 1.1).
 - Campus locations are approximate.
 - This is a student project, not an official DUT app.
 

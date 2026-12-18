@@ -1,8 +1,9 @@
 package com.safecampus.dut.ui.components
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.animateFloat
@@ -20,11 +21,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -54,6 +57,8 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,15 +66,16 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -93,6 +99,10 @@ import com.safecampus.dut.data.model.AlertCategory
 import com.safecampus.dut.data.model.IncidentCategory
 import com.safecampus.dut.data.model.IncidentStatus
 import com.safecampus.dut.data.model.Severity
+import com.safecampus.dut.ui.theme.Jakarta
+import com.safecampus.dut.ui.theme.Navy
+import com.safecampus.dut.ui.theme.NavyBright
+import com.safecampus.dut.ui.theme.NavyLight
 import com.safecampus.dut.ui.theme.SosRed
 import com.safecampus.dut.ui.theme.SosRedDark
 import com.safecampus.dut.ui.theme.color
@@ -120,20 +130,118 @@ fun StatusPill(status: IncidentStatus) = Pill(status.label, status.color())
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
     Row(modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text(text, style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp), color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
         action?.invoke()
     }
 }
 
 @Composable
-fun AppCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun AppCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    accent: Color? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-    val shape = RoundedCornerShape(18.dp)
-    val border = Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape)
+    val shape = RoundedCornerShape(20.dp)
+    val decorated = modifier
+        .softShadow(shape)
+        .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f), shape)
+    val inner = Modifier
+        .then(if (accent != null) Modifier.drawBehind { drawRect(accent, size = Size(5.dp.toPx(), size.height)) } else Modifier)
+        .padding(start = if (accent != null) 19.dp else 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp)
     if (onClick != null) {
-        Card(onClick = onClick, modifier = modifier.then(border), shape = shape, colors = colors) { Column(Modifier.padding(16.dp), content = content) }
+        Card(onClick = onClick, modifier = decorated, shape = shape, colors = colors) { Column(inner, content = content) }
     } else {
-        Card(modifier = modifier.then(border), shape = shape, colors = colors) { Column(Modifier.padding(16.dp), content = content) }
+        Card(modifier = decorated, shape = shape, colors = colors) { Column(inner, content = content) }
+    }
+}
+
+/** A soft, navy-tinted drop shadow for cards (lighter than Material elevation). */
+@Composable
+fun Modifier.softShadow(shape: androidx.compose.ui.graphics.Shape, elevation: Dp = 10.dp): Modifier {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.2f
+    return if (dark) this else shadow(elevation, shape, ambientColor = Color(0x140B1B33), spotColor = Color(0x1F0B1B33))
+}
+
+/** A filter chip in the app's style: navy fill with white text when selected, pill-shaped. */
+@Composable
+fun AppChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    leadingIcon: (@Composable () -> Unit)? = null,
+) {
+    val cs = MaterialTheme.colorScheme
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = label,
+        modifier = modifier,
+        leadingIcon = leadingIcon,
+        shape = RoundedCornerShape(50),
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = cs.surfaceContainer,
+            labelColor = cs.onSurfaceVariant,
+            selectedContainerColor = cs.primary,
+            selectedLabelColor = cs.onPrimary,
+            selectedLeadingIconColor = cs.onPrimary,
+        ),
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true, selected = selected,
+            borderColor = cs.outlineVariant, selectedBorderColor = Color.Transparent,
+        ),
+    )
+}
+
+/**
+ * The gradient header used at the top of the main screens: deep navy with soft rings and a faint shield,
+ * rounded at the bottom.
+ */
+@Composable
+fun HeroHeader(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
+    Box(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(Navy, NavyLight, NavyBright), start = Offset.Zero, end = Offset(1400f, 1100f)))
+            .drawBehind {
+                val ring = Color.White.copy(alpha = 0.06f)
+                val c = Offset(size.width * 0.92f, size.height * 0.08f)
+                drawCircle(ring, radius = size.width * 0.42f, center = c, style = Stroke(1.5.dp.toPx()))
+                drawCircle(ring, radius = size.width * 0.30f, center = c, style = Stroke(1.5.dp.toPx()))
+                drawCircle(Color.White.copy(alpha = 0.04f), radius = size.width * 0.18f, center = c)
+                drawCircle(Color(0xFF4F7BD9).copy(alpha = 0.14f), radius = size.width * 0.55f, center = Offset(-size.width * 0.2f, size.height * 1.2f))
+            },
+    ) {
+        Icon(
+            Icons.Filled.Shield, null, tint = Color.White.copy(alpha = 0.05f),
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 4.dp).size(150.dp),
+        )
+        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 22.dp, end = 22.dp, top = 20.dp, bottom = 30.dp), content = content)
+        SaFlagStripe(Modifier.align(Alignment.BottomCenter).fillMaxWidth())
+    }
+}
+
+/** The colours of the South African flag, in the order they run along the bottom of the headers. */
+val SaFlagColours = listOf(
+    Color(0xFF007749), // green
+    Color(0xFFFFB81C), // gold
+    Color(0xFF000000), // black
+    Color(0xFFFFFFFF), // white
+    Color(0xFFE03C31), // red
+    Color(0xFF001489), // blue
+)
+
+/** A thin stripe in the South African flag colours. */
+@Composable
+fun SaFlagStripe(modifier: Modifier = Modifier, height: Dp = 5.dp) {
+    Row(modifier.height(height)) {
+        SaFlagColours.forEachIndexed { i, c ->
+            Box(Modifier.weight(if (i == 0) 1.6f else 1f).fillMaxHeight().background(c))
+        }
     }
 }
 
@@ -150,7 +258,11 @@ fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifie
 
 @Composable
 fun IconBadge(icon: ImageVector, tint: Color, size: Dp = 40.dp) {
-    Box(Modifier.size(size).clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.size(size).clip(RoundedCornerShape(size * 0.34f))
+            .background(Brush.linearGradient(listOf(tint.copy(alpha = 0.20f), tint.copy(alpha = 0.09f)))),
+        contentAlignment = Alignment.Center,
+    ) {
         Icon(icon, null, tint = tint, modifier = Modifier.size(size * 0.55f))
     }
 }
@@ -244,7 +356,7 @@ fun SosHoldButton(onActivated: () -> Unit, modifier: Modifier = Modifier, size: 
     val haptics = LocalHapticFeedback.current
     var job by remember { mutableStateOf<Job?>(null) }
     val pulse = rememberInfiniteTransition(label = "pulse")
-    val ring by pulse.animateFloat(1f, 1.12f, infiniteRepeatable(tween(1100, easing = LinearEasing), RepeatMode.Reverse), label = "ring")
+    val wave by pulse.animateFloat(0f, 1f, infiniteRepeatable(tween(2200, easing = LinearEasing)), label = "wave")
 
     Box(
         modifier
@@ -273,17 +385,29 @@ fun SosHoldButton(onActivated: () -> Unit, modifier: Modifier = Modifier, size: 
             },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(size).scale(ring).clip(CircleShape).background(SosRed.copy(alpha = 0.18f)))
+        // Two rings that keep rippling outwards, half a cycle apart.
+        Canvas(Modifier.size(size * 1.18f)) {
+            val base = this.size.minDimension * 0.36f
+            listOf(wave, (wave + 0.5f) % 1f).forEach { t ->
+                drawCircle(SosRed.copy(alpha = 0.22f * (1f - t)), radius = base + (this.size.minDimension / 2 - base) * t)
+            }
+            drawCircle(SosRed.copy(alpha = 0.12f), radius = this.size.minDimension * 0.42f)
+        }
         Box(
-            Modifier.size(size * 0.86f).clip(CircleShape).background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(SosRed, SosRedDark))),
+            Modifier
+                .size(size * 0.82f)
+                .shadow(18.dp, CircleShape, ambientColor = SosRed, spotColor = SosRed)
+                .clip(CircleShape)
+                .background(Brush.linearGradient(listOf(Color(0xFFFF5A5D), SosRed, SosRedDark), start = Offset.Zero, end = Offset.Infinite))
+                .border(3.dp, Color.White.copy(alpha = 0.22f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("SOS", color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Black)
-                Text("Hold for help", color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.labelMedium)
+                Text("SOS", color = Color.White, fontSize = 44.sp, fontWeight = FontWeight.ExtraBold, fontFamily = Jakarta, letterSpacing = 2.sp)
+                Text("Hold for help", color = Color.White.copy(alpha = 0.92f), style = MaterialTheme.typography.labelMedium)
             }
         }
-        Canvas(Modifier.size(size * 0.94f)) {
+        Canvas(Modifier.size(size * 0.90f)) {
             if (progress.value > 0f) {
                 drawArc(Color.White, -90f, 360f * progress.value, false, style = Stroke(8.dp.toPx(), cap = StrokeCap.Round))
             }
@@ -334,11 +458,21 @@ fun ColumnChart(values: IntArray, labels: List<String>, color: Color, modifier: 
 }
 
 @Composable
-fun StatTile(value: String, label: String, color: Color, modifier: Modifier = Modifier) {
-    Surface(modifier, shape = RoundedCornerShape(16.dp), color = color.copy(alpha = 0.12f)) {
+fun StatTile(value: String, label: String, color: Color, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+    val shape = RoundedCornerShape(20.dp)
+    Surface(
+        modifier.softShadow(shape, 8.dp),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+    ) {
         Column(Modifier.padding(14.dp)) {
-            Text(value, style = MaterialTheme.typography.headlineSmall, color = color)
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (icon != null) {
+                IconBadge(icon, color, 30.dp)
+                VSpace(10.dp)
+            }
+            Text(value, style = MaterialTheme.typography.headlineSmall, color = color, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

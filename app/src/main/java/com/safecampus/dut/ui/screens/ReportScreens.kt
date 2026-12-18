@@ -1,5 +1,7 @@
 package com.safecampus.dut.ui.screens
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -35,7 +37,7 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
+import com.safecampus.dut.ui.components.AppChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,12 +50,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -220,7 +220,7 @@ fun ReportScreen(nav: NavHostController) {
             Text("How serious is it?", style = MaterialTheme.typography.labelLarge)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(Severity.entries) { s ->
-                    FilterChip(selected = severity == s, onClick = { severity = s; severityTouched = true }, label = { Text(s.label) }, leadingIcon = { Dot(s.color()) })
+                    AppChip(selected = severity == s, onClick = { severity = s; severityTouched = true }, label = { Text(s.label) }, leadingIcon = { Dot(s.color()) })
                 }
             }
             Dropdown("Campus", campus, Campuses.names, { it }, { campus = it }, Modifier.fillMaxWidth())
@@ -385,7 +385,7 @@ fun IncidentDetailScreen(nav: NavHostController, id: Long) {
                 SectionTitle("Update status")
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(IncidentStatus.entries.filter { it != IncidentStatus.SUBMITTED }) { s ->
-                        FilterChip(selected = inc.status == s, onClick = {
+                        AppChip(selected = inc.status == s, onClick = {
                             scope.launch { c.incidents.changeStatus(user, inc, s, note); note = "" }
                         }, label = { Text(s.label) }, leadingIcon = { Dot(s.color()) })
                     }

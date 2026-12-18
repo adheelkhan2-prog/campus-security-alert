@@ -1,5 +1,7 @@
 package com.safecampus.dut.ui.screens
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,21 +15,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
+import com.safecampus.dut.ui.components.AppChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -79,7 +78,7 @@ fun SafeWalkScreen(nav: NavHostController) {
                 Dropdown("Or pick a campus", null as String?, com.safecampus.dut.data.model.Campuses.names, { it }, { destination = it }, Modifier.fillMaxWidth())
                 Text("How long should it take?", style = MaterialTheme.typography.labelLarge)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(listOf(5, 10, 15, 20, 30, 45, 60)) { m -> FilterChip(minutes == m, { minutes = m }, label = { Text("$m min") }) }
+                    items(listOf(5, 10, 15, 20, 30, 45, 60)) { m -> AppChip(minutes == m, { minutes = m }, label = { Text("$m min") }) }
                 }
                 if (contacts.none { it.notifyOnPanic }) {
                     Text("Tip: add an emergency contact so someone you trust is texted if you don't check in.", style = MaterialTheme.typography.bodySmall, color = SosRed)

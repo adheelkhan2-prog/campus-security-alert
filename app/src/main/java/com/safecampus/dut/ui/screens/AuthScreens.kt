@@ -1,5 +1,14 @@
 package com.safecampus.dut.ui.screens
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import com.safecampus.dut.ui.components.HSpace
+import androidx.compose.material.icons.filled.LocalPolice
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import com.safecampus.dut.ui.components.HeroHeader
+import com.safecampus.dut.ui.theme.SosRedDark
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +40,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
+import com.safecampus.dut.ui.components.AppChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -40,12 +49,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,8 +73,6 @@ import com.safecampus.dut.data.repo.SeedData
 import com.safecampus.dut.ui.appViewModel
 import com.safecampus.dut.ui.components.Dropdown
 import com.safecampus.dut.ui.components.VSpace
-import com.safecampus.dut.ui.theme.Navy
-import com.safecampus.dut.ui.theme.NavyLight
 import com.safecampus.dut.ui.theme.Safe
 import com.safecampus.dut.ui.theme.SosRed
 import com.safecampus.dut.util.Validation
@@ -99,20 +103,19 @@ class AuthViewModel(private val c: AppContainer) : ViewModel() {
 
 @Composable
 private fun AuthHeader(title: String, subtitle: String) {
-    Box(
-        Modifier.fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Navy, NavyLight)))
-            .statusBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 28.dp),
-    ) {
-        Column {
-            Surface(shape = RoundedCornerShape(16.dp), color = Color.White.copy(alpha = 0.12f)) {
-                Icon(Icons.Filled.Shield, null, tint = SosRed, modifier = Modifier.padding(10.dp).size(36.dp))
+    HeroHeader {
+        Column(Modifier.padding(top = 8.dp, bottom = 4.dp)) {
+            Box(
+                Modifier.size(60.dp).clip(RoundedCornerShape(20.dp))
+                    .background(Brush.linearGradient(listOf(Color(0xFFFF5A5D), SosRedDark))),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.Shield, null, tint = Color.White, modifier = Modifier.size(32.dp))
             }
-            VSpace(16.dp)
+            VSpace(18.dp)
             Text(title, style = MaterialTheme.typography.headlineMedium, color = Color.White)
-            VSpace(4.dp)
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.8f))
+            VSpace(6.dp)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.78f))
         }
     }
 }
@@ -171,8 +174,16 @@ fun LoginScreen(onRegister: () -> Unit) {
                     Text("Try the demo accounts", style = MaterialTheme.typography.labelLarge)
                     VSpace(6.dp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { email = SeedData.STUDENT_EMAIL; passwordState.setTextAndPlaceCursorAtEnd(SeedData.STUDENT_PASSWORD); vm.login(email, password()) }) { Text("Student") }
-                        TextButton(onClick = { email = SeedData.OFFICER_EMAIL; passwordState.setTextAndPlaceCursorAtEnd(SeedData.OFFICER_PASSWORD); vm.login(email, password()) }) { Text("Security officer") }
+                        FilledTonalButton(
+                            onClick = { email = SeedData.STUDENT_EMAIL; passwordState.setTextAndPlaceCursorAtEnd(SeedData.STUDENT_PASSWORD); vm.login(email, password()) },
+                            colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                            modifier = Modifier.weight(1f),
+                        ) { Icon(Icons.Filled.School, null, Modifier.size(18.dp)); HSpace(6.dp); Text("Student") }
+                        FilledTonalButton(
+                            onClick = { email = SeedData.OFFICER_EMAIL; passwordState.setTextAndPlaceCursorAtEnd(SeedData.OFFICER_PASSWORD); vm.login(email, password()) },
+                            colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                            modifier = Modifier.weight(1f),
+                        ) { Icon(Icons.Filled.LocalPolice, null, Modifier.size(18.dp)); HSpace(6.dp); Text("Officer") }
                     }
                 }
             }
@@ -217,7 +228,7 @@ fun RegisterScreen(onBack: () -> Unit) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("I am a", style = MaterialTheme.typography.labelLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Role.entries.forEach { r -> FilterChip(selected = role == r, onClick = { role = r }, label = { Text(r.label) }) }
+                Role.entries.forEach { r -> AppChip(selected = role == r, onClick = { role = r }, label = { Text(r.label) }) }
             }
             OutlinedTextField(name, { name = it }, label = { Text("Full name") }, singleLine = true, isError = err(Validation.name(name)) != null, supportingText = err(Validation.name(name))?.let { { Text(it) } }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(email, { email = it }, label = { Text("Email") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), isError = err(Validation.email(email)) != null, supportingText = err(Validation.email(email))?.let { { Text(it) } }, modifier = Modifier.fillMaxWidth())

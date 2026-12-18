@@ -1,5 +1,7 @@
 package com.safecampus.dut.ui.screens
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import android.content.Intent
 import androidx.core.net.toUri
 import android.provider.Settings as AndroidSettings
@@ -8,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -32,7 +33,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
+import com.safecampus.dut.ui.components.AppChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,12 +43,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -162,7 +161,7 @@ fun ProfileScreen(nav: NavHostController) {
             SectionTitle("Alerts")
             Text("Notify me about alerts within", style = MaterialTheme.typography.bodyMedium)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(listOf(1, 2, 5, 10, 0)) { km -> FilterChip(settings.alertRadiusKm == km, { scope.launch { c.settings.setRadius(km) } }, label = { Text(if (km == 0) "All campuses" else "$km km") }) }
+                items(listOf(1, 2, 5, 10, 0)) { km -> AppChip(settings.alertRadiusKm == km, { scope.launch { c.settings.setRadius(km) } }, label = { Text(if (km == 0) "All campuses" else "$km km") }) }
             }
             Text("Alerts for your home campus and campus-wide alerts always come through.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             SwitchRow("Check the campus alert feed", "Every 15 minutes, even when the app is closed", Icons.Filled.Sync, settings.feedSync) { scope.launch { c.settings.setFeedSync(it) } }
@@ -182,7 +181,7 @@ fun ProfileScreen(nav: NavHostController) {
             HorizontalDivider()
             SectionTitle("Appearance")
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(ThemeMode.entries) { m -> FilterChip(settings.themeMode == m, { scope.launch { c.settings.setTheme(m) } }, label = { Text(m.name.lowercase().replaceFirstChar { it.uppercase() }) }) }
+                items(ThemeMode.entries) { m -> AppChip(settings.themeMode == m, { scope.launch { c.settings.setTheme(m) } }, label = { Text(m.name.lowercase().replaceFirstChar { it.uppercase() }) }) }
             }
 
             VSpace(8.dp)
