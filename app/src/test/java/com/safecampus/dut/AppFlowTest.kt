@@ -48,7 +48,9 @@ class AppFlowTest {
         compose.setContent { SafeCampusRoot(container, MutableStateFlow(null)) }
     }
 
-    @After fun tearDown() = runBlocking { container.session.signOut(); container.db.close() }
+    // The database is left open: the compose rule disposes the app only after @After, and closing it
+    // first can race with screens that are still writing.
+    @After fun tearDown() { runBlocking { container.session.signOut() } }
 
     private val isTab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 

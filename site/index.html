@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeCampus DUT: campus security alerts, SOS and incident reporting</title>
+<meta name="description" content="An Android app for DUT students and staff: live campus security alerts, a panic button that shares your GPS location, incident reporting with smart suggestions, and a console for Protection Services.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SafeCampus DUT: help in one tap, anywhere on campus">
+<meta property="og:description" content="Live campus alerts, a panic button with GPS, incident reporting with on-device machine learning, and a console for campus security. Built natively in Kotlin for Android.">
+<meta property="og:image" content="https://adheelkhan2-prog.github.io/campus-security-alert/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://adheelkhan2-prog.github.io/campus-security-alert/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B1B33">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="font/plus_jakarta_sans.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+  @font-face { font-family: "Jakarta"; src: url("font/plus_jakarta_sans.ttf") format("truetype"); font-weight: 200 800; font-display: swap; }
+  :root {
+    --navy: #0B1B33; --navy-2: #1C3358; --navy-3: #2A4A86;
+    --red: #E5383B; --red-dark: #B3191C;
+    --amber: #F2A93B; --safe: #2BA36B; --info: #3A7BD5;
+    --bg: #F3F5FA; --card: #FFFFFF; --ink: #0E1726; --muted: #5A6578; --line: #DCE2EC;
+    --za-green: #007749; --za-gold: #FFB81C; --za-red: #E03C31; --za-blue: #001489;
+    --radius: 22px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: "Jakarta", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  .wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+
+  /* Header */
+  .hero { position: relative; overflow: hidden; color: #fff; background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 55%, var(--navy-3) 100%); border-radius: 0 0 40px 40px; }
+  .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+  .hero::before { width: 720px; height: 720px; right: -220px; top: -300px; border: 1.5px solid rgba(255,255,255,.07); box-shadow: 0 0 0 110px rgba(255,255,255,.025); }
+  .hero::after { width: 640px; height: 640px; left: -260px; bottom: -380px; background: radial-gradient(circle, rgba(79,123,217,.22), transparent 70%); }
+  .za { display: flex; height: 6px; position: absolute; left: 0; right: 0; bottom: 0; }
+  .za span { flex: 1; } .za span:first-child { flex: 1.6; }
+  nav { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: -.01em; text-decoration: none; font-size: 18px; }
+  .logo { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, #FF5A5D, var(--red-dark)); }
+  .nav-links { display: flex; gap: 26px; font-weight: 600; font-size: 15px; }
+  .nav-links a { text-decoration: none; opacity: .8; } .nav-links a:hover { opacity: 1; }
+  .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding: 40px 0 90px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.72); }
+  .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: var(--safe); }
+  h1 { font-size: clamp(40px, 5.6vw, 66px); line-height: 1.02; letter-spacing: -.035em; margin: 18px 0 18px; font-weight: 800; }
+  h1 em { font-style: normal; color: #FF7A7C; }
+  .p { margin-left: -.13em; }
+  .lead { font-size: 19px; color: rgba(255,255,255,.8); max-width: 34em; margin: 0 0 30px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 22px; border-radius: 999px; font-weight: 700; text-decoration: none; font-size: 16px; transition: transform .15s ease, box-shadow .15s ease, background .15s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-red { background: var(--red); color: #fff; box-shadow: 0 8px 20px rgba(3,8,20,.3); }
+  .btn-ghost { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.28); }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+  .meta { margin-top: 22px; font-size: 14px; color: rgba(255,255,255,.75); }
+  .meta code { font-family: inherit; font-weight: 700; color: rgba(255,255,255,.85); }
+
+  /* Phone demo */
+  .demo { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .phone { position: relative; width: 300px; aspect-ratio: 400 / 860; border-radius: 46px; padding: 11px; background: #05080F; box-shadow: 0 0 0 2px #2b3446, 0 40px 80px rgba(3,8,20,.55); cursor: pointer; }
+  .phone::before { content: ""; position: absolute; top: 17px; left: 50%; translate: -50% 0; width: 14px; height: 14px; border-radius: 50%; background: #05080F; z-index: 3; box-shadow: inset 0 0 0 4px #141b29; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: var(--bg); }
+  .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transition: opacity .35s ease; }
+  .screen img.on { opacity: 1; }
+  .hint { margin: 0; font-size: 13px; color: rgba(255,255,255,.78); }
+  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 420px; }
+  .tab { font: inherit; font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: rgba(255,255,255,.85); cursor: pointer; transition: background .15s, color .15s; }
+  .tab:hover { background: rgba(255,255,255,.14); }
+  .tab[aria-selected="true"] { background: #fff; color: var(--navy); border-color: #fff; }
+  .caption { min-height: 44px; margin: 0; max-width: 360px; text-align: center; font-size: 14.5px; color: rgba(255,255,255,.82); }
+
+  /* Sections */
+  section { padding: 96px 0 0; }
+  .kicker { font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--red); margin: 0 0 10px; }
+  h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.08; letter-spacing: -.03em; margin: 0 0 14px; font-weight: 800; }
+  .sub { color: var(--muted); font-size: 18px; max-width: 40em; margin: 0 0 40px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; box-shadow: 0 10px 30px rgba(11,27,51,.06); position: relative; overflow: hidden; }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--accent, var(--info)); }
+  .ico { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent, var(--info)) 15%, transparent); color: var(--accent, var(--info)); margin-bottom: 16px; }
+  .ico svg { width: 24px; height: 24px; }
+  .card h3 { font-size: 19px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .shots { display: flex; gap: 16px; justify-content: center; }
+  .shots img { width: 46%; max-width: 230px; border-radius: 26px; border: 6px solid #05080F; box-shadow: 0 24px 50px rgba(11,27,51,.22); }
+  .shots img:nth-child(2) { translate: 0 36px; }
+  .list { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .list li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; font-size: 16.5px; }
+  .list b { display: block; }
+  .list span { color: var(--muted); font-size: 15px; }
+  .tick { width: 28px; height: 28px; border-radius: 9px; background: rgba(43,163,107,.14); color: var(--safe); display: grid; place-items: center; }
+  .tick svg { width: 16px; height: 16px; }
+
+  .za-band { background: var(--navy); color: #fff; border-radius: 32px; padding: 48px; position: relative; overflow: hidden; }
+  .za-band .za { top: 0; bottom: auto; height: 8px; }
+  .za-band .sub { color: rgba(255,255,255,.72); }
+  .za-band h2 { color: #fff; }
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pill { padding: 10px 16px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); font-weight: 600; font-size: 15px; }
+  .pill b { color: #FFB81C; }
+
+  .tech { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .tech div { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+  .tech b { display: block; font-size: 16px; }
+  .tech span { color: var(--muted); font-size: 14px; }
+
+  .cta { margin: 96px 0 0; background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%); color: #fff; border-radius: 32px; padding: 48px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; box-shadow: 0 24px 60px rgba(11,27,51,.18); }
+  .cta h2 { color: #fff; margin: 0 0 6px; }
+  .cta p { margin: 0; color: rgba(255,255,255,.85); }
+  .btn-white { background: #fff; color: var(--red-dark); }
+  .logins { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 18px; }
+  .login { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; font-size: 15px; }
+  .login b { display: block; margin-bottom: 4px; }
+  .login code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; background: var(--bg); padding: 2px 6px; border-radius: 6px; }
+
+  footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
+  footer .row { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 24px; }
+
+  @media (max-width: 900px) {
+    .hero-grid, .split { grid-template-columns: 1fr; }
+    .hero-grid { padding-bottom: 70px; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .tech { grid-template-columns: 1fr 1fr; }
+    .nav-links { display: none; }
+  }
+  @media (max-width: 600px) {
+    .grid, .logins { grid-template-columns: 1fr; }
+    .phone { width: 260px; }
+    .za-band, .cta { padding: 32px 24px; }
+    section { padding-top: 72px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></span>SafeCampus DUT</a>
+      <div class="nav-links"><a href="#features">Features</a><a href="#security">For Security</a><a href="#south-africa">Made for SA</a><a href="#tech">How it's built</a></div>
+    </nav>
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow"><i></i>Android app · Durban University of Technology</span>
+        <h1>Help in one tap<span class="p">,</span> <em>anywhere</em> on campus<span class="p">.</span></h1>
+        <p class="lead">Live security alerts for your campus, a panic button that sends your GPS location to Protection Services and texts your family, and a simple way to report what you see.</p>
+        <div class="ctas">
+          <a class="btn btn-red" href="https://github.com/adheelkhan2-prog/campus-security-alert/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 20h14v-2H5v2zm7-18-5.5 5.5 1.41 1.41L11 5.83V16h2V5.83l3.09 3.08 1.41-1.41L12 2z" transform="rotate(180 12 12)"/></svg>Download the APK</a>
+          <a class="btn btn-ghost" href="https://github.com/adheelkhan2-prog/campus-security-alert"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>View the code</a>
+        </div>
+        <p class="meta">Android 8.0+ · free · try it with <code>student@safecampus.demo</code> / <code>Student@123</code></p>
+      </div>
+      <div class="demo">
+        <div class="phone" id="phone" role="img" aria-label="App screen">
+          <div class="screen" id="screen"></div>
+        </div>
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <p class="caption" id="caption" aria-live="polite"></p>
+        <p class="hint">Tap the phone or a tab to look around the app</p>
+      </div>
+    </div>
+  </div>
+  <div class="za" aria-hidden="true"><span style="background:var(--za-green)"></span><span style="background:var(--za-gold)"></span><span style="background:#000"></span><span style="background:#fff"></span><span style="background:var(--za-red)"></span><span style="background:var(--za-blue)"></span></div>
+</header>
+
+<main class="wrap">
+  <section id="features">
+    <p class="kicker">For students and staff</p>
+    <h2>Everything you need when something goes wrong</h2>
+    <p class="sub">Built around the moments that matter on a South African campus: a phone snatching at the gate, a lockdown, a fire drill, a long walk back to res after dark.</p>
+    <div class="grid">
+      <div class="card" style="--accent:var(--red)"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div><h3>Panic button</h3><p>Hold SOS for a second, or shake your phone. Security gets your GPS position, your contacts get an SMS with a map link, and the siren and torch can go off.</p></div>
+      <div class="card" style="--accent:var(--amber)"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></div><h3>Live campus alerts</h3><p>Lockdowns, fires, crime and protest warnings for your campus and the area around you, with an alarm-style notification for critical alerts.</p></div>
+      <div class="card" style="--accent:var(--info)"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></div><h3>Smart incident reports</h3><p>Describe what happened and the app suggests the category and how serious it is. Add a photo and your location, or stay anonymous.</p></div>
+      <div class="card" style="--accent:var(--safe)"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6A2 2 0 0 0 12 6c-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg></div><h3>Safe Walk</h3><p>Set a timer for your walk. If you don't check in, your contacts and Security are alerted, even if the app is closed.</p></div>
+      <div class="card" style="--accent:#7B61FF"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg></div><h3>Chat and one-tap calls</h3><p>Message the Security control room, or call DUT Security, SAPS 10111, an ambulance on 10177 or the GBV Command Centre in one tap.</p></div>
+      <div class="card" style="--accent:var(--navy-3)"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1z"/></svg></div><h3>Safety guides and assistant</h3><p>Step-by-step procedures for lockdowns, fires, medical emergencies, protests and load-shedding, plus an assistant you can ask in your own words.</p></div>
+    </div>
+  </section>
+
+  <section id="security">
+    <div class="split">
+      <div class="shots">
+        <img src="screenshots/20-officer-console.png" alt="Security console with an active SOS and statistics" loading="lazy">
+        <img src="screenshots/23-officer-broadcast.png" alt="Broadcasting an alert to campus" loading="lazy">
+      </div>
+      <div>
+        <p class="kicker">For Protection Services</p>
+        <h2>A console for the people who respond</h2>
+        <p class="sub">Security officers sign in to their own view of the app.</p>
+        <ul class="list">
+          <li><span class="tick"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span><div><b>Live SOS requests</b><span>Who, where and when, with Respond, Call and Map buttons.</span></div></li>
+          <li><span class="tick"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span><div><b>Report management</b><span>Acknowledge, investigate and resolve reports, with notes and a timeline the student can follow.</span></div></li>
+          <li><span class="tick"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span><div><b>Broadcast alerts</b><span>Send a warning to everyone on a campus, or to all seven, in seconds.</span></div></li>
+          <li><span class="tick"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span><div><b>Insights</b><span>Incidents by type, campus and hour, response times, the busiest hour and the hotspot campus.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="south-africa">
+    <div class="za-band">
+      <div class="za" aria-hidden="true"><span style="background:var(--za-green)"></span><span style="background:var(--za-gold)"></span><span style="background:#000"></span><span style="background:#fff"></span><span style="background:var(--za-red)"></span><span style="background:var(--za-blue)"></span></div>
+      <p class="kicker" style="color:#FFB81C">Made for South Africa</p>
+      <h2>Local numbers<span class="p">,</span> local realities</h2>
+      <p class="sub">All seven DUT campuses in Durban and Pietermaritzburg, the real Protection Services numbers, and safety advice that fits life here.</p>
+      <div class="pills">
+        <span class="pill">DUT Security <b>031 373 2181</b></span>
+        <span class="pill">Pietermaritzburg <b>033 845 8979</b></span>
+        <span class="pill">SAPS <b>10111</b></span>
+        <span class="pill">Ambulance &amp; fire <b>10177</b></span>
+        <span class="pill">Any cell phone <b>112</b></span>
+        <span class="pill">GBV Command Centre <b>0800 428 428</b></span>
+        <span class="pill">Load-shedding guidance</span>
+        <span class="pill">Taxi rank &amp; e-hailing tips</span>
+        <span class="pill">Protest &amp; shutdown procedures</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="tech">
+    <p class="kicker">How it's built</p>
+    <h2>Native Android<span class="p">,</span> with machine learning on the phone</h2>
+    <p class="sub">No accounts with outside services and no data sent to third parties. The smart features run on the device.</p>
+    <div class="tech">
+      <div><b>Kotlin + Jetpack Compose</b><span>Material 3 interface, light and dark themes</span></div>
+      <div><b>Room (SQLite)</b><span>Seven related tables: users, alerts, incidents, updates, chat, SOS, contacts</span></div>
+      <div><b>On-device ML / NLP</b><span>Naive Bayes classifier, severity scoring, TF-IDF safety assistant</span></div>
+      <div><b>WorkManager + GPS</b><span>Background alert feed, Safe Walk timers, location-aware alerts</span></div>
+    </div>
+    <div class="logins">
+      <div class="login"><b>Try it as a student</b><code>student@safecampus.demo</code> · <code>Student@123</code></div>
+      <div class="login"><b>Try it as a security officer</b><code>officer@safecampus.demo</code> · <code>Officer@123</code></div>
+    </div>
+  </section>
+
+  <div class="cta">
+    <div><h2>Get SafeCampus DUT</h2><p>Download the APK on your Android phone and open it to install.</p></div>
+    <a class="btn btn-white" href="https://github.com/adheelkhan2-prog/campus-security-alert/releases/latest">Download the APK</a>
+  </div>
+</main>
+
+<footer class="wrap">
+  <div class="row">
+    <span>SafeCampus DUT · a student project by adheelkhan2-prog, not an official DUT app.</span>
+    <span>Maps © OpenStreetMap contributors · <a href="https://github.com/adheelkhan2-prog/campus-security-alert">Source on GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  const screens = [
+    ["Home", "03-home.png", "Your campus status, the SOS button and quick actions, all on the first screen."],
+    ["Alerts", "04-alerts.png", "Live alerts for your campus, colour-coded by how serious they are."],
+    ["Report", "05-report.png", "Describe an incident and the app suggests the category and severity."],
+    ["Assistant", "08-assistant.png", "Ask a safety question in your own words and get the right procedure."],
+    ["Safe Walk", "12-safe-walk.png", "Set a timer for your walk; if you don't check in, help is alerted."],
+    ["Call", "11-contacts.png", "DUT Security, SAPS, ambulance and helplines, one tap away."],
+    ["Dark mode", "03b-home-dark.png", "Easy on the eyes at night."],
+    ["Security console", "20-officer-console.png", "Officers see live SOS requests, open reports and statistics."],
+    ["SOS requests", "22-officer-sos.png", "Respond to an SOS, call the student or open their location on a map."],
+  ];
+  const screen = document.getElementById("screen"), tabs = document.getElementById("tabs"), caption = document.getElementById("caption");
+  let current = 0, timer;
+  screens.forEach(([label, file], i) => {
+    const img = new Image(); img.src = "screenshots/" + file; img.alt = label + " screen"; if (i) img.loading = "lazy";
+    screen.appendChild(img);
+    const b = document.createElement("button"); b.className = "tab"; b.role = "tab"; b.textContent = label;
+    b.onclick = () => { show(i); restart(); }; tabs.appendChild(b);
+  });
+  function show(i) {
+    current = (i + screens.length) % screens.length;
+    [...screen.children].forEach((el, j) => el.classList.toggle("on", j === current));
+    [...tabs.children].forEach((el, j) => el.setAttribute("aria-selected", j === current));
+    caption.textContent = screens[current][2];
+  }
+  function restart() {
+    clearInterval(timer);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(() => show(current + 1), 4500);
+  }
+  document.getElementById("phone").onclick = () => { show(current + 1); restart(); };
+  show(0); restart();
+</script>
+</body>
+</html>

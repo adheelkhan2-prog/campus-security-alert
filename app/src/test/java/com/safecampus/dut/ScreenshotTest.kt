@@ -43,7 +43,6 @@ import com.safecampus.dut.ui.screens.BroadcastScreen
 import com.safecampus.dut.ui.screens.ProfileScreen
 import com.safecampus.dut.ui.theme.SafeCampusTheme
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -78,7 +77,9 @@ class ScreenshotTest {
         Unit
     }
 
-    @After fun tearDown() = container.db.close()
+    // The in-memory database is not closed here: the compose rule disposes the screen only after @After runs,
+    // so screens that still write (e.g. chat marking messages read) would hit a closed database. It is freed
+    // with the test.
 
     private fun shot(name: String, user: UserEntity? = null, dark: Boolean = false, content: @Composable (NavHostController) -> Unit) {
         compose.setContent {

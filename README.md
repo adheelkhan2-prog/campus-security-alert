@@ -4,7 +4,8 @@ A native Android app (Kotlin, Jetpack Compose) that gives DUT students and staff
 a panic button, incident reporting and a direct line to Campus Protection Services. Security officers get
 their own console to manage reports, answer SOS calls and broadcast alerts.
 
-**[Download the Android APK](https://github.com/adheelkhan2-prog/campus-security-alert/releases/latest)**
+**▶ [See it live](https://adheelkhan2-prog.github.io/campus-security-alert/)** (tap through the app in your browser)
+· **[Download the Android APK](https://github.com/adheelkhan2-prog/campus-security-alert/releases/latest)**
 (Android 8.0 or newer). Open the file on your phone and allow installing from your browser if it asks.
 
 | Home | Report (smart suggestion) | Officer console |
@@ -118,7 +119,8 @@ Open the folder in Android Studio, or use the command line (needs JDK 21 and the
 ```
 
 On GitHub, **Build Android APK** runs the tests and lint on every push to `main`, builds the release APK
-and publishes it as a release. **Checks** runs the tests on pull requests.
+and publishes it as a release. **Deploy showcase site** publishes `site/` (with the screenshots) to GitHub
+Pages. **Checks** runs the tests on pull requests.
 
 ## Project management
 
