@@ -27,10 +27,13 @@ For my PBDV301 mobile development project at the Durban University of Technology
 • Automated tests and a CI pipeline that builds and publishes the APK on every push
 • Agile Scrum: product backlog, user stories and five sprints
 
-👉 Try it live (tap through the app in your browser): https://adheelkhan2-prog.github.io/campus-security-alert/
+👉 Use it live in your browser: https://adheelkhan2-prog.github.io/campus-security-alert/app/
+📱 Project page and Android APK: https://adheelkhan2-prog.github.io/campus-security-alert/
 💻 Code: https://github.com/adheelkhan2-prog/campus-security-alert
 
-Demo login: student@safecampus.demo / Student@123
+Demo logins (or just tap Student / Officer on the sign-in screen):
+Student: student@safecampus.demo / Student@123
+Security officer: officer@safecampus.demo / Officer@123
 
 I'd love your feedback! 🙌
 
@@ -42,7 +45,7 @@ I'd love your feedback! 🙌
 
 **Featured section (always visible on your profile)**
 1. On your profile, click **Add profile section → Recommended → Add featured**, or **＋** on an existing Featured section.
-2. Choose **Add a link** and paste `https://adheelkhan2-prog.github.io/campus-security-alert/`.
+2. Choose **Add a link** and paste `https://adheelkhan2-prog.github.io/campus-security-alert/app/`.
 3. Title: `SafeCampus DUT: Campus Security Alert App`.
    Description: `Native Android app (Kotlin, Jetpack Compose, Room, on-device ML) with live campus alerts, a GPS panic button, incident reporting and a security console.`
 4. Once the post is up, you can also feature the post itself: **⋯ on the post → Feature on top of profile**.

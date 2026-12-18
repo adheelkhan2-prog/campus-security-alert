@@ -1,5 +1,5 @@
-# Publishes the showcase site (site/) with the app's screenshots and font to GitHub Pages at
-# https://<user>.github.io/campus-security-alert/ on every push to main.
+# Publishes the showcase site (site/) with the app's screenshots and font, and the browser version of the
+# app (site/app/), to GitHub Pages at https://<user>.github.io/campus-security-alert/ on every push to main.
 name: Deploy showcase site
 
 on:
@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Export the app's data for the browser version
+        run: python3 scripts/export_web_data.py
       - name: Assemble the site
         run: |
           mkdir -p dist/font

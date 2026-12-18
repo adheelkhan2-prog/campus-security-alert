@@ -4,7 +4,8 @@ A native Android app (Kotlin, Jetpack Compose) that gives DUT students and staff
 a panic button, incident reporting and a direct line to Campus Protection Services. Security officers get
 their own console to manage reports, answer SOS calls and broadcast alerts.
 
-**▶ [See it live](https://adheelkhan2-prog.github.io/campus-security-alert/)** (tap through the app in your browser)
+**▶ [Use the app live](https://adheelkhan2-prog.github.io/campus-security-alert/app/)** (the full app in your browser: sign in with a demo account)
+· **[Project page](https://adheelkhan2-prog.github.io/campus-security-alert/)**
 · **[Download the Android APK](https://github.com/adheelkhan2-prog/campus-security-alert/releases/latest)**
 (Android 8.0 or newer). Open the file on your phone and allow installing from your browser if it asks.
 
@@ -120,7 +121,18 @@ Open the folder in Android Studio, or use the command line (needs JDK 21 and the
 
 On GitHub, **Build Android APK** runs the tests and lint on every push to `main`, builds the release APK
 and publishes it as a release. **Deploy showcase site** publishes `site/` (with the screenshots) to GitHub
-Pages. **Checks** runs the tests on pull requests.
+Pages, including the browser version of the app in `site/app/`. **Checks** runs the tests on pull requests.
+
+## Browser version
+
+`site/app/` is the same app rebuilt for the web so it can be used from a link, on any phone or computer.
+It has the same screens, demo accounts and rules, and the smart features are ported line for line from the
+Kotlin code (`ml.js`). `scripts/export_web_data.py` reads the training data, safety guides, emergency numbers
+and campuses straight from the Kotlin sources into `site/app/data.js`, so both versions always match. Data
+is kept in the browser's local storage and shared between tabs: sign in as the student in one tab and the
+officer in another, and an SOS, report or message shows up on the other side straight away. Sending SMS to
+contacts, background Safe Walk checks and push notifications need the Android app. Maps use
+[Leaflet](https://leafletjs.com/) (BSD-2) with OpenStreetMap tiles.
 
 ## Project management
 
