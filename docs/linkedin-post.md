@@ -47,7 +47,8 @@ I'd love your feedback! 🙌
 1. On your profile, click **Add profile section → Recommended → Add featured**, or **＋** on an existing Featured section.
 2. Choose **Add a link** and paste `https://adheelkhan2-prog.github.io/campus-security-alert/app/`.
 3. Title: `SafeCampus DUT: Campus Security Alert App`.
-   Description: `Native Android app (Kotlin, Jetpack Compose, Room, on-device ML) with live campus alerts, a GPS panic button, incident reporting and a security console.`
+   Description: `Try it live in your browser: a campus safety app for DUT with live alerts, a GPS panic button, incident reporting and a security console. Native Android app built with Kotlin, Jetpack Compose, Room and on-device ML.`
+   If you already added the old link (`…/campus-security-alert/`), click the pencil on the Featured section, open the item and replace the link.
 4. Once the post is up, you can also feature the post itself: **⋯ on the post → Feature on top of profile**.
 
 **Projects section**
