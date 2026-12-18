@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="panic"
+        android:enabled="true"
+        android:icon="@drawable/ic_sos"
+        android:shortcutShortLabel="@string/shortcut_panic_short"
+        android:shortcutLongLabel="@string/shortcut_panic_long">
+        <intent
+            android:action="com.safecampus.dut.PANIC"
+            android:targetPackage="com.safecampus.dut"
+            android:targetClass="com.safecampus.dut.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="report"
+        android:enabled="true"
+        android:icon="@drawable/ic_report"
+        android:shortcutShortLabel="@string/shortcut_report_short"
+        android:shortcutLongLabel="@string/shortcut_report_long">
+        <intent
+            android:action="com.safecampus.dut.REPORT"
+            android:targetPackage="com.safecampus.dut"
+            android:targetClass="com.safecampus.dut.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="call"
+        android:enabled="true"
+        android:icon="@drawable/ic_call"
+        android:shortcutShortLabel="@string/shortcut_call_short"
+        android:shortcutLongLabel="@string/shortcut_call_long">
+        <intent
+            android:action="com.safecampus.dut.CALL_SECURITY"
+            android:targetPackage="com.safecampus.dut"
+            android:targetClass="com.safecampus.dut.MainActivity" />
+    </shortcut>
+</shortcuts>

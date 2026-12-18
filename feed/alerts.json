@@ -1,0 +1,14 @@
+{
+  "alerts": [
+    {
+      "id": "2026-12-17-feed-live",
+      "title": "SafeCampus alert feed is live",
+      "message": "Campus-wide alerts published by Protection Services reach every phone with SafeCampus installed, even when the app is closed.",
+      "category": "GENERAL",
+      "severity": "INFO",
+      "campus": null,
+      "issuedAt": 1797379200000,
+      "expiresAt": null
+    }
+  ]
+}

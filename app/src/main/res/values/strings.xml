@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SafeCampus DUT</string>
+    <string name="tile_panic">SafeCampus SOS</string>
+    <string name="shortcut_panic_short">SOS</string>
+    <string name="shortcut_panic_long">Panic button</string>
+    <string name="shortcut_report_short">Report</string>
+    <string name="shortcut_report_long">Report an incident</string>
+    <string name="shortcut_call_short">Call security</string>
+    <string name="shortcut_call_long">Call campus security</string>
+</resources>

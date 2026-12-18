@@ -1,0 +1,33 @@
+package com.safecampus.dut.ui
+
+object Routes {
+    const val LOGIN = "login"
+    const val REGISTER = "register"
+    const val HOME = "home"
+    const val ALERTS = "alerts"
+    const val ALERT = "alert/{id}"
+    const val REPORT = "report"
+    const val MY_REPORTS = "reports"
+    const val INCIDENT = "incident/{id}"
+    const val CHAT = "chat"
+    const val CHAT_THREAD = "chat/{userId}"
+    const val MORE = "more"
+    const val MAP = "map"
+    const val TIPS = "tips"
+    const val GUIDE = "guide/{id}"
+    const val ASSISTANT = "assistant"
+    const val CONTACTS = "contacts"
+    const val SAFE_WALK = "safewalk"
+    const val PROFILE = "profile"
+    const val PANIC = "panic"
+    const val CONSOLE = "console"
+    const val CONSOLE_INCIDENTS = "console/incidents"
+    const val CONSOLE_SOS = "console/sos"
+    const val BROADCAST = "console/broadcast"
+    const val ABOUT = "about"
+
+    fun alert(id: String) = "alert/$id"
+    fun incident(id: Long) = "incident/$id"
+    fun chatThread(userId: Long) = "chat/$userId"
+    fun guide(id: String) = "guide/$id"
+}

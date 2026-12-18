@@ -1,0 +1,62 @@
+# Lets Protection Services push a campus alert to every phone: run this workflow from the Actions tab,
+# fill in the form, and the alert is added to feed/alerts.json. Phones check the feed every 15 minutes
+# (and when the Alerts screen is refreshed) and show a notification.
+name: Publish campus alert
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Headline
+        required: true
+      message:
+        description: What should people do?
+        required: true
+      severity:
+        description: Severity
+        type: choice
+        options: [INFO, ADVISORY, WARNING, CRITICAL]
+        default: WARNING
+      category:
+        description: Category
+        type: choice
+        options: [GENERAL, LOCKDOWN, FIRE, MEDICAL, CRIME, PROTEST, WEATHER, POWER]
+        default: GENERAL
+      campus:
+        description: Campus (leave empty for all campuses)
+        type: choice
+        options: ['', Steve Biko Campus, Ritson Campus, ML Sultan Campus, City Campus, Brickfield Campus, Indumiso Campus, Riverside Campus]
+        default: ''
+      hours:
+        description: Hours the alert stays active (0 = until removed)
+        default: '6'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alert-feed
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add the alert to the feed
+        env:
+          TITLE: ${{ inputs.title }}
+          MESSAGE: ${{ inputs.message }}
+          SEVERITY: ${{ inputs.severity }}
+          CATEGORY: ${{ inputs.category }}
+          CAMPUS: ${{ inputs.campus }}
+          HOURS: ${{ inputs.hours }}
+          RUN: ${{ github.run_id }}
+        run: python3 scripts/publish_alert.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add feed/alerts.json
+          git commit -m "Campus alert: ${{ inputs.title }}"
+          git push
