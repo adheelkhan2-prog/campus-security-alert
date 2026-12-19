@@ -205,7 +205,7 @@ fun ReportScreen(nav: NavHostController) {
                     TextButton(onClick = { nav.navigate(Routes.PANIC) }) { Text("SOS", fontWeight = FontWeight.Bold) }
                 }
             }
-            OutlinedTextField(title, { title = it.take(80) }, label = { Text("What happened? (short title)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(title, { title = it.take(80); vm.text.value = "$title. $description" }, label = { Text("What happened? (short title)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(
                 description, { description = it.take(1500); vm.text.value = "$title. $it" },
                 label = { Text("Describe it") },
@@ -225,7 +225,7 @@ fun ReportScreen(nav: NavHostController) {
             }
             Dropdown("Campus", campus, Campuses.names, { it }, { campus = it }, Modifier.fillMaxWidth())
             OutlinedTextField(where, { where = it.take(120) }, label = { Text("Exact place (building, room, landmark)") }, leadingIcon = { Icon(Icons.Filled.Place, null) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            SwitchRow("Attach my GPS location", if (fix != null) "Location found (±${fix?.accuracyMeters?.toInt() ?: "?"} m)" else if (useLocation) "Looking for your location…" else "Off", Icons.Filled.MyLocation, useLocation) { useLocation = it }
+            SwitchRow("Attach my GPS location", if (fix != null) "Location found" + (fix?.accuracyMeters?.let { " (±${it.toInt()} m)" } ?: "") else if (useLocation) "Looking for your location…" else "Off", Icons.Filled.MyLocation, useLocation) { useLocation = it }
             SwitchRow("Report anonymously", "Security won't see your name. They can still reply to you in the app.", Icons.Filled.Inbox, anonymous) { anonymous = it }
 
             Text("Photo evidence (optional)", style = MaterialTheme.typography.labelLarge)
@@ -265,7 +265,7 @@ fun ReportScreen(nav: NavHostController) {
                     ) { id, error ->
                         if (id != null) {
                             submittedId = id
-                            title = ""; description = ""; where = ""; photo = null; categoryTouched = false; severityTouched = false; category = null; severity = null
+                            title = ""; description = ""; where = ""; photo = null; vm.text.value = ""; categoryTouched = false; severityTouched = false; category = null; severity = null
                         } else {
                             scope.launch { snackbar.showSnackbar(error ?: "Couldn't send the report") }
                         }

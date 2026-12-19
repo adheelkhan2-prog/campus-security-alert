@@ -185,6 +185,13 @@ class DatabaseTest {
         assertEquals(2, repo.alerts.first().size)
     }
 
+    @Test fun `the feed is downloaded off the main thread`() = runTest {
+        val repo = AlertRepository(db.alerts(), Notifier.None, "https://example.invalid/feed.json")
+        var onMain: Boolean? = null
+        repo.syncFeed { onMain = android.os.Looper.myLooper() == android.os.Looper.getMainLooper(); """{"alerts":[]}""" }.getOrThrow()
+        assertEquals("the refresh button runs on the main thread, so the download must not", false, onMain)
+    }
+
     @Test fun `deleting a user cascades to their data`() = runTest {
         val s = student()
         db.contacts().insert(EmergencyContactEntity(userId = s.id, name = "Mama", phone = "0829876543", relationship = "Mother"))

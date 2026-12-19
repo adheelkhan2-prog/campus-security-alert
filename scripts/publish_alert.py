@@ -13,7 +13,10 @@ FEED = Path(__file__).resolve().parent.parent / "feed" / "alerts.json"
 def main() -> None:
     feed = json.loads(FEED.read_text()) if FEED.exists() else {"alerts": []}
     now = int(time.time() * 1000)
-    hours = int(os.environ.get("HOURS") or "0")
+    try:
+        hours = max(0, int(float(os.environ.get("HOURS") or "0")))
+    except ValueError:  # anything that isn't a number means "until removed"
+        hours = 0
     alert = {
         "id": f"{now}-{os.environ.get('RUN', 'local')}",
         "title": os.environ["TITLE"].strip()[:80],

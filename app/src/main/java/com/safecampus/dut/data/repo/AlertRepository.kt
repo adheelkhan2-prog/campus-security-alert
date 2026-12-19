@@ -1,5 +1,8 @@
 package com.safecampus.dut.data.repo
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
 import com.safecampus.dut.data.db.AlertDao
 import com.safecampus.dut.data.db.AlertEntity
 import com.safecampus.dut.data.db.UserEntity
@@ -62,7 +65,8 @@ class AlertRepository(
      * can notify the user about the relevant ones.
      */
     suspend fun syncFeed(fetch: suspend (String) -> String = ::download): Result<List<AlertEntity>> = runCatching {
-        val parsed = AlertFeedParser.parse(fetch(feedUrl))
+        // The refresh button calls this from the main thread; network access must happen on the IO dispatcher.
+        val parsed = AlertFeedParser.parse(withContext(Dispatchers.IO) { fetch(feedUrl) })
         val known = dao.allIds().toSet()
         parsed.filter { it.id !in known }.onEach { dao.insertIfNew(it) }
     }

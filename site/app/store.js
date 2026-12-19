@@ -8,6 +8,7 @@
   const KEY = "safecampus-web-v1";
   const H = 3_600_000, DAY = 24 * H;
   const OFFICER_CODE = "DUT-SECURE-2025";
+  const FEED_URL = "https://raw.githubusercontent.com/adheelkhan2-prog/campus-security-alert/main/feed/alerts.json";
   const classifier = new ML.IncidentClassifier();
 
   const campusByName = (n) => D.campuses.find((c) => c.name === n);
@@ -194,6 +195,27 @@
       const a = { id: "a" + nextId(), title: f.title.trim(), message: f.message.trim(), category: f.category, severity: f.severity, campus: c ? c.name : null,
         lat: c ? c.lat : null, lng: c ? c.lng : null, radius: c ? c.radius : 0, createdAt: now, expiresAt: f.hours > 0 ? now + f.hours * H : null, issuedBy: officer.id, readBy: [officer.id] };
       db.alerts.push(a); save(); return a;
+    },
+    // The public campus alert feed (feed/alerts.json), the same one the Android app checks every 15 minutes.
+    // Alerts published with the "Publish campus alert" workflow show up here too. Returns the new alerts.
+    async syncFeed() {
+      const res = await fetch(FEED_URL + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
+      if (!res.ok) throw new Error("Feed returned HTTP " + res.status);
+      const feed = await res.json();
+      const known = new Set(db.alerts.map((a) => a.id)), fresh = [];
+      const pick = (v, list, d) => (list.includes(String(v || "").toUpperCase()) ? String(v).toUpperCase() : d);
+      for (const f of feed.alerts || []) {
+        if (!f.id || !f.title || known.has("feed-" + f.id)) continue;
+        const c = campusByName(f.campus);
+        fresh.push({ id: "feed-" + f.id, title: String(f.title).trim(), message: String(f.message || "").trim(),
+          category: pick(f.category, ["LOCKDOWN", "FIRE", "MEDICAL", "CRIME", "PROTEST", "WEATHER", "POWER", "GENERAL"], "GENERAL"),
+          severity: pick(f.severity, ["INFO", "ADVISORY", "WARNING", "CRITICAL"], "INFO"), campus: c ? c.name : null,
+          lat: f.latitude != null ? f.latitude : c ? c.lat : null, lng: f.longitude != null ? f.longitude : c ? c.lng : null,
+          radius: f.radiusMeters > 0 ? f.radiusMeters : c ? c.radius : 0, createdAt: f.issuedAt || Date.now(), expiresAt: f.expiresAt || null,
+          issuedBy: null, readBy: [], fromFeed: true });
+      }
+      if (fresh.length) { db.alerts.push(...fresh); save(); }
+      return fresh;
     },
     endAlert(id) { const a = db.alerts.find((x) => x.id === id); if (a) { a.expiresAt = Date.now(); save(); } },
     markRead(id, userId) { const a = db.alerts.find((x) => x.id === id); if (a && !a.readBy.includes(userId)) { a.readBy.push(userId); save(); } },

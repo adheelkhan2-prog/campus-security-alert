@@ -203,7 +203,7 @@ fun AlertDetailScreen(nav: NavHostController, id: String) {
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(onClick = { dial(context, EmergencyNumbers.campusSecurity.number) }, modifier = Modifier.weight(1f)) {
+                Button(onClick = { dial(context, EmergencyNumbers.securityFor(user.campus).number) }, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Filled.Call, null); HSpace(6.dp); Text("Call Security")
                 }
                 a.category.guideId()?.let { g ->

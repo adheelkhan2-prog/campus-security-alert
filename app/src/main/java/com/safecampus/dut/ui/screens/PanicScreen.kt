@@ -176,6 +176,8 @@ fun PanicScreen(nav: NavHostController) {
     val siren by vm.siren.collectAsStateWithLifecycle()
     val strobe by vm.strobe.collectAsStateWithLifecycle()
     var confirmSafe by remember { mutableStateOf(false) }
+    val security = EmergencyNumbers.securityFor(user.campus)
+    val contacts by c.contacts.forUser(user.id).collectAsStateWithLifecycle(emptyList())
 
     val smsPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.start(user) }
     LaunchedEffect(Unit) {
@@ -218,7 +220,7 @@ fun PanicScreen(nav: NavHostController) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Filled.LocationOn, null, tint = SosRed); HSpace(8.dp)
                                     Text(
-                                        if (e.latitude != null && e.longitude != null) "${e.campus ?: "Location"} · ±${e.accuracyMeters?.toInt() ?: "?"} m" else "Location unavailable — tell Security where you are",
+                                        if (e.latitude != null && e.longitude != null) (e.campus ?: "Location shared") + (e.accuracyMeters?.let { " · ±${it.toInt()} m" } ?: "") else "Location unavailable — tell Security where you are",
                                         style = MaterialTheme.typography.bodyMedium,
                                     )
                                 }
@@ -226,7 +228,7 @@ fun PanicScreen(nav: NavHostController) {
                             }
                         }
                     }
-                    Button(onClick = { dial(context, EmergencyNumbers.campusSecurity.number) }, colors = ButtonDefaults.buttonColors(containerColor = SosRed), modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                    Button(onClick = { dial(context, security.number) }, colors = ButtonDefaults.buttonColors(containerColor = SosRed), modifier = Modifier.fillMaxWidth().height(56.dp)) {
                         Icon(Icons.Filled.Call, null); HSpace(8.dp); Text("Call Campus Security")
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -240,7 +242,8 @@ fun PanicScreen(nav: NavHostController) {
                             if (e != null) {
                                 val link = if (e.latitude != null && e.longitude != null) " My location: " + Geo.mapsLink(LatLng(e.latitude, e.longitude)) else ""
                                 val body = "SOS from ${user.fullName}: I need help.$link"
-                                runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, "smsto:".toUri()).putExtra("sms_body", body).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                val to = contacts.filter { it.notifyOnPanic }.ifEmpty { contacts }.joinToString(";") { it.phone }
+                                runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, "smsto:$to".toUri()).putExtra("sms_body", body).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                             }
                         }
                     }

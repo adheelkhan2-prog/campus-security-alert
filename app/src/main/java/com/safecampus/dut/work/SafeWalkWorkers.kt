@@ -67,6 +67,7 @@ object SafeWalkScheduler {
         val c = (context.applicationContext as SafeCampusApp).container
         val user = c.session.current() ?: return
         if (c.settings.safeWalk.first() == null) return
+        if (c.panic.activeFor(user.id).first() != null) { c.settings.endWalk(); return } // an SOS is already open
         val fix = c.location.current(5_000)
         val event = c.panic.trigger(user, fix, c.settings.current().textContactsOnPanic, c.sms)
         c.settings.endWalk()

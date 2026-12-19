@@ -76,14 +76,16 @@
 
   // ---------- Routing ----------
   let route = "", params = [], screenCleanup = null;
+  // Each in-app step records its depth in history.state, so Back never leaves the app: opened from a shared
+  // link (depth 0), Back goes to the home screen instead of to whatever page the visitor came from.
   function go(path, replace) {
-    const h = "#/" + path;
-    if (replace) location.replace(h); else location.hash = h;
-    if (location.hash === h) render();
+    const h = "#/" + path, d = (history.state && history.state.d) || 0;
+    if (replace) history.replaceState({ d }, "", h); else history.pushState({ d: d + 1 }, "", h);
+    render();
   }
-  function back() { if (history.length > 1 && document.referrer !== "" || window.__navCount > 1) history.back(); else go(me() && me().role === "SECURITY" ? "console" : "home"); }
-  window.__navCount = 0;
-  window.addEventListener("hashchange", () => { window.__navCount++; render(); });
+  const homeRoute = () => (me() && me().role === "SECURITY" ? "console" : "home");
+  function back() { if (history.state && history.state.d > 0) history.back(); else go(homeRoute(), true); }
+  window.addEventListener("hashchange", () => render());
 
   const STUDENT_TABS = [["home", "home", "Home"], ["alerts", "notifications", "Alerts"], ["report", "edit_note", "Report"], ["chat", "support_agent", "Security"], ["more", "menu", "More"]];
   const OFFICER_TABS = [["console", "dashboard", "Console"], ["reports", "assignment", "Reports"], ["alerts", "notifications", "Alerts"], ["chat", "forum", "Chats"], ["more", "menu", "More"]];
@@ -154,12 +156,14 @@
     return el;
   }
 
+  const sheetOpen = () => !!document.querySelector("[data-scrim]");
+
   // ---------- Global click handling ----------
   document.addEventListener("click", (e) => {
     const g = e.target.closest("[data-go]");
     if (g && $app.contains(g)) { e.preventDefault(); go(g.dataset.go); return; }
     const b = e.target.closest("[data-back]");
-    if (b) { e.preventDefault(); history.length > 1 ? history.back() : go("home"); return; }
+    if (b) { e.preventDefault(); back(); return; }
     const a = e.target.closest("[data-act]");
     if (a && ACTIONS[a.dataset.act]) { e.preventDefault(); ACTIONS[a.dataset.act](a, e); }
   });
@@ -427,7 +431,7 @@
       },
     };
   }
-  ACTIONS.cancelCountdown = () => { panicFlow = null; history.length > 1 ? history.back() : go("home"); };
+  ACTIONS.cancelCountdown = () => { panicFlow = null; back(); };
   ACTIONS.siren = () => { if (siren) stopSiren(); else startSiren(); render(true); };
   ACTIONS.imSafe = () => {
     const user = me(), p = S.activePanic(user.id);
@@ -458,7 +462,22 @@
     };
   }
   ACTIONS.alertFilter = async (b) => { alertFilter = b.dataset.f; if (alertFilter === "NEAR" && !here) await locate(); render(true); };
-  ACTIONS.refresh = () => { render(true); toast("Alerts are up to date"); };
+  ACTIONS.refresh = async (b) => {
+    b.disabled = true;
+    try { const fresh = await S.syncFeed(); render(true); toast(fresh.length ? `${fresh.length} new alert${fresh.length > 1 ? "s" : ""} from the campus feed` : "You're up to date"); }
+    catch (e) { b.disabled = false; toast("Couldn't reach the alert feed. Check your connection."); }
+  };
+  // Check the campus feed when the app opens and every 5 minutes after, like the phone app's background check.
+  async function checkFeed() {
+    try {
+      const fresh = await S.syncFeed(), user = me();
+      if (!fresh.length || !user) return;
+      if (!sheetOpen()) render(true);
+      const a = fresh.filter((x) => S.isActive(x) && S.isRelevant(x, here, user.campus, settings().radius)).sort((x, y) => SEV_ORDER.indexOf(y.severity) - SEV_ORDER.indexOf(x.severity))[0];
+      if (a) toast(`${SEV[a.severity][0]} alert: ${a.title}`, a.severity === "CRITICAL" ? "alert" : "");
+    } catch (e) { /* offline: try again later */ }
+  }
+  setInterval(checkFeed, 5 * 60000);
   ACTIONS.readAll = () => { S.markAllRead(me().id); render(true); toast("All alerts marked as read"); };
 
   function AlertDetail(user, id) {
@@ -475,7 +494,7 @@
       html: page("Alert", `
         <div class="card accent" style="--accent:${SEV[a.severity][1]}"><div class="row">${ico(ACAT[a.category][1], SEV[a.severity][1])}<div class="grow"><div class="meta" style="margin:0">${ACAT[a.category][0]}</div></div>${sevPill(a.severity)}</div>
           <h3 style="margin:12px 0 6px;font-size:20px;letter-spacing:-.02em">${esc(a.title)}</h3><div style="font-size:15px;line-height:1.55">${esc(a.message)}</div>
-          <div class="kv" style="margin-top:14px"><span>Where</span><b>${esc(a.campus || "All campuses")}</b><span>Issued</span><b>${dateTime(a.createdAt)}${issuer ? " · " + esc(issuer.fullName) : ""}</b>
+          <div class="kv" style="margin-top:14px"><span>Where</span><b>${esc(a.campus || "All campuses")}</b><span>Issued</span><b>${dateTime(a.createdAt)}${issuer ? " · " + esc(issuer.fullName) : a.fromFeed ? " · Protection Services feed" : ""}</b>
           <span>Status</span><b>${active ? (a.expiresAt ? "Active until " + dateTime(a.expiresAt) : "Active") : "Ended"}</b></div></div>
         ${a.lat != null ? `<div class="map" id="amap" style="height:200px;min-height:200px"></div>` : ""}
         ${g ? `<button class="card" data-go="guide/${g.id}"><div class="row">${ico(GUIDE_ICON[g.icon], GUIDE_COLOUR[g.id] || C.info, true)}<div class="grow"><div class="title">What to do: ${esc(g.title)}</div><div class="body">${esc(g.summary)}</div></div>${ms("chevron_right")}</div></button>` : ""}
@@ -1061,7 +1080,7 @@
     if (source !== "remote" || !user || !before) return;
     const db = S.db;
     const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && route !== "chat" && route !== "thread";
-    if (!typing) render(true);
+    if (!typing && !sheetOpen()) render(true);
     if (user.role === "SECURITY") {
       const sos = db.panics.find((p) => !before.panics.has(p.id) && p.status === "ACTIVE");
       if (sos) { toast(`SOS from ${(S.user(sos.userId) || {}).fullName || "a student"} at ${sos.campus}`, "alert"); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); return; }
@@ -1086,10 +1105,10 @@
   const resetBtn = document.getElementById("reset");
   if (resetBtn) resetBtn.addEventListener("click", () => { if (!me()) { S.reset().then(() => { render(); }); } else ACTIONS.resetDemo(); });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme());
-  setInterval(() => { if (["home", "alerts", "console", "sos-list", "reports", "chat", "thread"].includes(route) && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) render(true); }, 60000);
+  setInterval(() => { if (["home", "alerts", "console", "sos-list", "reports", "chat", "thread"].includes(route) && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) if (!sheetOpen()) render(true); }, 60000);
 
   S.init().then(() => {
-    seen = snapshot(); render(); updateSwitcher();
+    seen = snapshot(); render(); updateSwitcher(); checkFeed();
     // Like the app, use location straight away when the visitor has already allowed it; otherwise wait for a tap.
     if (navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then((st) => { if (st.state === "granted") locate().then(() => render(true)); }).catch(() => {});
   });

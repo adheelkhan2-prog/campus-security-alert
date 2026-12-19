@@ -31,16 +31,21 @@ class EmergencySignals(private val context: Context) {
         sirenJob = scope.launch {
             val gen = runCatching { ToneGenerator(AudioManager.STREAM_ALARM, ToneGenerator.MAX_VOLUME) }.getOrNull() ?: return@launch
             tone = gen
-            while (isActive) {
-                gen.startTone(ToneGenerator.TONE_CDMA_EMERGENCY_RINGBACK, 1500)
-                delay(1600)
+            try {
+                while (isActive) {
+                    gen.startTone(ToneGenerator.TONE_CDMA_EMERGENCY_RINGBACK, 1500)
+                    delay(1600)
+                }
+            } finally {
+                // Released here, after the loop has stopped, so a tone is never started on a released generator.
+                runCatching { gen.stopTone(); gen.release() }
+                tone = null
             }
         }
     }
 
     fun stopSiren() {
         sirenJob?.cancel(); sirenJob = null
-        tone?.release(); tone = null
     }
 
     fun startStrobe() {

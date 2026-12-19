@@ -7,7 +7,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.safecampus.dut.data.model.EmergencyNumbers
 import com.safecampus.dut.notify.AppNotifier
 import com.safecampus.dut.panic.ShakeDetector
@@ -15,7 +17,8 @@ import com.safecampus.dut.ui.Routes
 import com.safecampus.dut.ui.SafeCampusRoot
 import com.safecampus.dut.ui.dial
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -33,18 +36,14 @@ class MainActivity : ComponentActivity() {
         setContent {
             SafeCampusRoot(container, pendingRoute)
         }
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        handle(intent)
-    }
-
-    override fun onResume() {
-        super.onResume()
+        // Listen for shakes only while the app is on screen and the setting is on; follows the setting live.
         lifecycleScope.launch {
-            val on = (application as SafeCampusApp).container.settings.settings.first().shakeToPanic
-            if (on) sensors?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sensors?.registerListener(shake, it, SensorManager.SENSOR_DELAY_UI) }
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                container.settings.settings.map { it.shakeToPanic }.distinctUntilChanged().collect { on ->
+                    sensors?.unregisterListener(shake)
+                    if (on) sensors?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sensors?.registerListener(shake, it, SensorManager.SENSOR_DELAY_UI) }
+                }
+            }
         }
     }
 
@@ -53,11 +52,20 @@ class MainActivity : ComponentActivity() {
         sensors?.unregisterListener(shake)
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handle(intent)
+    }
+
     private fun handle(intent: Intent?) {
         when (intent?.action) {
             ACTION_PANIC -> pendingRoute.value = Routes.PANIC
             ACTION_REPORT -> pendingRoute.value = Routes.REPORT
-            ACTION_CALL_SECURITY -> dial(this, EmergencyNumbers.campusSecurity.number)
+            ACTION_CALL_SECURITY -> lifecycleScope.launch {
+                // The Pietermaritzburg campuses have their own control room.
+                val campus = (application as SafeCampusApp).container.session.current()?.campus
+                dial(this@MainActivity, EmergencyNumbers.securityFor(campus).number)
+            }
         }
         intent?.getStringExtra(AppNotifier.EXTRA_ROUTE)?.let { pendingRoute.value = it }
     }

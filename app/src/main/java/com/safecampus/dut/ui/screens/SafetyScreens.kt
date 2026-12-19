@@ -69,6 +69,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.safecampus.dut.ui.LocalUser
 
 @Composable
 fun TipsScreen(nav: NavHostController) {
@@ -118,6 +119,7 @@ fun TipsScreen(nav: NavHostController) {
 fun GuideScreen(nav: NavHostController, id: String) {
     val g = SafetyTips.byId(id)
     val context = LocalContext.current
+    val user = LocalUser.current
     ScreenScaffold(g?.title ?: "Guide", onBack = { nav.popBackStack() }) { padding ->
         if (g == null) return@ScreenScaffold
         ScrollBody(padding) {
@@ -147,7 +149,7 @@ fun GuideScreen(nav: NavHostController, id: String) {
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick = { dial(context, EmergencyNumbers.campusSecurity.number) }, modifier = Modifier.weight(1f)) { Text("Call Security") }
+                OutlinedButton(onClick = { dial(context, EmergencyNumbers.securityFor(user.campus).number) }, modifier = Modifier.weight(1f)) { Text("Call Security") }
                 OutlinedButton(onClick = { nav.navigate(Routes.PANIC) }, modifier = Modifier.weight(1f)) { Text("SOS") }
             }
             VSpace(16.dp)
@@ -171,13 +173,14 @@ fun AssistantScreen(nav: NavHostController) {
     val vm = appViewModel { AssistantViewModel(it) }
     val lines by vm.lines.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val user = LocalUser.current
     var draft by rememberSaveable { mutableStateOf("") }
     val list = rememberLazyListState()
     LaunchedEffect(lines.size) { list.animateScrollToItem(lines.lastIndex) }
 
     fun act(a: AssistantAction) = when (a) {
         AssistantAction.PANIC -> nav.navigate(Routes.PANIC)
-        AssistantAction.CALL_SECURITY -> dial(context, EmergencyNumbers.campusSecurity.number)
+        AssistantAction.CALL_SECURITY -> dial(context, EmergencyNumbers.securityFor(user.campus).number)
         AssistantAction.REPORT -> nav.navigate(Routes.REPORT)
         AssistantAction.SAFE_WALK -> nav.navigate(Routes.SAFE_WALK)
         AssistantAction.CHAT -> nav.navigate(Routes.CHAT)

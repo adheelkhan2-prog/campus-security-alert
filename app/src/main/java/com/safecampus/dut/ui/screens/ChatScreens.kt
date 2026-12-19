@@ -100,10 +100,10 @@ fun ChatThreadScreen(nav: NavHostController, threadUserId: Long, showBack: Boole
 
     LaunchedEffect(messages.size) {
         c.chat.markRead(threadUserId, me)
-        if (messages.isNotEmpty()) list.animateScrollToItem(messages.lastIndex)
+        if (messages.isNotEmpty()) list.animateScrollToItem(messages.lastIndex + if (officer) 0 else 1) // students have a header item
     }
 
-    fun send(text: String) = scope.launch { c.chat.send(me, threadUserId, text); draft = "" }
+    fun send(text: String, clearDraft: Boolean = true) = scope.launch { c.chat.send(me, threadUserId, text); if (clearDraft) draft = "" }
 
     ScreenScaffold(
         title = if (officer) other ?: "Conversation" else "Campus Security",
@@ -111,7 +111,7 @@ fun ChatThreadScreen(nav: NavHostController, threadUserId: Long, showBack: Boole
         actions = {
             IconButton(onClick = {
                 if (officer) scope.launch { c.db.users().findById(threadUserId)?.let { dial(context, it.phone) } }
-                else dial(context, EmergencyNumbers.campusSecurity.number)
+                else dial(context, EmergencyNumbers.securityFor(me.campus).number)
             }) { Icon(Icons.Filled.Call, "Call") }
         },
     ) { padding ->
@@ -145,7 +145,7 @@ fun ChatThreadScreen(nav: NavHostController, threadUserId: Long, showBack: Boole
             }
             val quick = if (officer) listOf("We're on our way", "Please stay where you are", "Can you share your exact location?", "Call us on 031 373 2181") else ChatRepository.quickMessages
             LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(quick) { q -> AssistChip(onClick = { send(q) }, label = { Text(q) }) }
+                items(quick) { q -> AssistChip(onClick = { send(q, clearDraft = false) }, label = { Text(q) }) }
             }
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(draft, { draft = it }, placeholder = { Text("Type a message") }, modifier = Modifier.weight(1f), maxLines = 4, shape = RoundedCornerShape(24.dp))

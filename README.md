@@ -132,7 +132,8 @@ It has the same screens, demo accounts and rules, and the smart features are por
 Kotlin code (`ml.js`). `scripts/export_web_data.py` reads the training data, safety guides, emergency numbers
 and campuses straight from the Kotlin sources into `site/app/data.js`, so both versions always match. Data
 is kept in the browser's local storage and shared between tabs: sign in as the student in one tab and the
-officer in another, and an SOS, report or message shows up on the other side straight away. Sending SMS to
+officer in another, and an SOS, report or message shows up on the other side straight away. It also checks the
+same public alert feed as the phones (`feed/alerts.json`), so alerts sent with **Publish campus alert** show up there too. Sending SMS to
 contacts, background Safe Walk checks and push notifications need the Android app. Maps use
 [Leaflet](https://leafletjs.com/) (BSD-2) with OpenStreetMap tiles.
 
